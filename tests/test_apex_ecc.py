@@ -38,5 +38,5 @@ def test_decode_bad(bad):
 
 
 def test_out_of_range_syndrome_denies():
-    # Three flipped bits with syndrome 127, outside the shortened code.
+    # Three flipped bits with syndrome 125, outside the shortened code.
     assert decode((1<<0) ^ (1<<61) ^ (1<<65)).status is Status.UNCORRECTABLE
