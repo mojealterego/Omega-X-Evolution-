@@ -1,5 +1,7 @@
 # OMEGA-X ONTOS Ω∞ — nadrzędna Roadmapa L7–L12 i post-Ω∞
 
+> **Obowiązująca dyspozycja użytkownika (2026-11-29): [sekwencyjny odbiór bez przeskakiwania](ONTOS_OMEGA_INFINITY_ROADMAP.md#1a-obowiązująca-kolejka-wykonawcza--bez-przeskakiwania).** W danym momencie tylko najwcześniejszy nieodebrany obowiązkowy punkt. FAIL, BLOCKED, PARTIAL i niezweryfikowane kryteria blokują dalsze punkty także wtedy, gdy są niezależne technicznie. Dopuszczalne są wyłącznie czynności konieczne do odbioru aktywnego punktu. Wcześniejsze wyniki w udokumentowanym zakresie pozostają ważne; późniejszy kod i dowody zostają zachowane, lecz nie uprawniają do kontynuacji późniejszego etapu.
+
 **Wydanie Roadmapy:** 2026-11-20 / R2. **Status:** REGISTERED / OPEN (nowe etapy). **Baza:** main d699dc2bde2afb0426c326e0799ca1473079f355. **Źródło S2:** Argon, Dokument bez nazwy.PDF, „OMEGA-X ONTOS (Generacje L8–L12 / Ω∞)”, 91 stron, 14 tomów, 1 112 162 bajty, SHA-256 95c2794d9a3b5e237781b296b2aa6da0b6cdb174d6a73e5f754f48e7264edc36. Źródło S1: [L7](ONTOS_L7_ROADMAP.md). Oryginalne binaria nie są publikowane w publicznym repozytorium. Raport zawiera 33 listingi; nie są to jeszcze 33 odtworzone i skompilowane pliki.
 
 **Cel:** jeden spójny system badań i weryfikacji, rozwijany ponad L12 przez poprawę jakości dowodów, reprodukowalności, stabilności numerycznej, odporności na błędy i efektywności zasobów.
@@ -12,9 +14,38 @@
 
 Niniejsza Roadmapa porządkuje wszystkie kolejne etapy. Zachowuje [v1–v36 i wcześniejsze przyrosty](MAINTAINER_ROADMAP.md), [v37–v48](ONTOS_L7_ROADMAP.md) oraz [rejestr odbiorowy](CLOSURE_REGISTER.md). Nie zmienia istniejących wymagań w PASS, nie usuwa długu technicznego i nie powtarza potwierdzonych już własności bez dowodu regresji. [GATE-09](GATE09_MAINTAINER_ACCEPTANCE.md) jest zachowany dla dotychczasowego ograniczonego zakresu wydania, nie stanowi certyfikacji ONTOS L7–L12.
 
-Kolejność: istniejące niezależne reszty v22, v24–v28, v31–v34; bazowe v37–v48 według zależności; następnie integracja Phase0 v49–v54, L8 v55–v58, L9 v59–v62, L10 v63–v67, L11 v68–v71, L12 v72–v75, post-Ω∞ v76–v80. Możliwa równoległa realizacja niezależnych zadań bez tworzenia innych gałęzi, przy zachowaniu atomowych odbiorów. Numery v49–v80 są decyzją projektową niniejszej rewizji, nie numeracją Argona. Status każdego nowego etapu OPEN.
+Kolejność: istniejące niezależne reszty v22, v24–v28, v31–v34; bazowe v37–v48 według zależności; następnie integracja Phase0 v49–v54, L8 v55–v58, L9 v59–v62, L10 v63–v67, L11 v68–v71, L12 v72–v75, post-Ω∞ v76–v80. Równoległe rozwijanie kolejnych punktów jest zakazane, również gdy są niezależne technicznie. Obowiązuje jeden aktywny najwcześniejszy nieodebrany punkt według §1a; czynności na zależnościach są dopuszczalne wyłącznie w zakresie niezbędnym do jego odbioru. Numery v49–v80 są decyzją projektową niniejszej rewizji, nie numeracją Argona. Status każdego nowego etapu OPEN.
 
 Zakres operacyjny nie rozszerza zgody operatora. Nie zmieniamy harmonogramu, mechanizmów autoryzacji, zabezpieczeń ani produkcyjnego ewaluatora. Eksperymenty nie otrzymują poświadczeń, nie tworzą procesów samomodyfikujących się, nie wykonują generowanego kodu hosta, nie mogą modyfikować weryfikatora, nie rozszerzają praw. Brak dowodu oznacza brak dopuszczenia; nieznany wynik nie jest PASS. Testy deterministyczne mogą zastąpić niedostępne podłoże w zakresie wiernie modelowanego kontraktu; nie zastępują matematycznego dowodu, którego wymaga kryterium, ani nie są dowodem wdrożenia. Żadnych płatnych zleceń, rzeczywistego QPU/FPGA DFX ani zewnętrznych wdrożeń w tej zgodzie.
+
+## 1a. Obowiązująca kolejka wykonawcza — bez przeskakiwania
+
+**Dyspozycja użytkownika z 2026-11-29; baza aktualizacji:** `7828202a08f0380e441d0a7e24e009cc34d21f9e`. Ta sekcja ma pierwszeństwo przed historycznymi zaleceniami „Next”, zgodami na niezależne zadania i równoległą implementację oraz dawną zgodą na kontynuację pomimo technicznych reszt. Nie zmienia istniejącego zakresu ograniczonego GATE-09 ani wyników testów. Nie ustanawia nowej Roadmapy ani nowych wersji.
+
+**Bieżący punkt: v22 — rozliczenie pierwszego niezamkniętego zakresu z pierwotnej kolejki v22–v34.** Najpierw sprawdzić zachowane dowody v1–v21 z CLOSURE_REGISTER; jeśli ujawnią wcześniejszy obowiązkowy nieodebrany warunek, jego domknięcie ma pierwszeństwo i należy przesunąć wskaźnik na ten warunek. Dla v22 wykorzystać istniejące dowody HYBRID dotyczące logicznego klastra i recovery; rozliczyć rzeczywiście obowiązkowe kontrakty Ray/integracji i zależności, bez powtarzania zaliczonych symulacji ani wymagania fizycznego klastra. Status v22 do rozliczenia: dotychczasowy ograniczony PASS zachowany, pełny zakres niepotwierdzony. Nie rozpoczynać v24 ani innego punktu przed odbiorem v22.
+
+| Kolejność istniejących zobowiązań | Stan wykonawczy |
+|---|---|
+| Rejestr v1–v21 (wyłącznie nierozliczone obowiązkowe kryteria) oraz v22 | AKTYWNY: najwcześniejszy nierozliczony warunek; pozostałe czekają |
+| v23–v36 (w szczególności reszty v24–v28, v31–v34) | WAIT; rozpatrywać pojedyncze wersje w kolejności, zachować udowodnione PASS |
+| ONTOS L7 v37–v48 | WAIT |
+| Phase0 v49–v54 (w tym 33 źródła oraz P0-01–P0-10) | WAIT |
+| ONTOS L8 v55–v58 | WAIT |
+| ONTOS L9 v59–v62 | WAIT |
+| ONTOS L10 v63–v67 | WAIT |
+| ONTOS L11 v68–v71 | WAIT |
+| ONTOS L12 v72–v75 i pełne bramki odbioru L12 | WAIT |
+| Post-Ω∞ v76–v80 | WAIT |
+| Obowiązkowe rozszerzenia v81–v87 | WAIT |
+| Pozostałe istniejące obowiązkowe Stage 1–33, w tym silnik DGM/RSI, pamięć OTCM i APEX-00–09 | WAIT; rozliczyć w pierwotnej kolejności i według rzeczywistych zależności, bez dublowania pokrywających się wymagań |
+| Pełna regresja i końcowy audyt całej obecnej Roadmapy | WAIT; nie zastępuje testów wymaganych dla każdego wcześniejszego punktu |
+| Następna obszerna generacja ewolucji, następnie synteza cyfrowego bytu | NIE ROZPOCZYNAĆ przed pełnym odbiorem obecnej Roadmapy |
+
+Kolejne pozycje w przedziałach są wykonywane pojedynczo; status WAIT dotyczy kolejności pracy, nie unieważnia dotychczasowych implementacji i dowodów. Wymagane zależności później ponumerowane można obsłużyć wyłącznie jako udokumentowaną część aktywnego kryterium, bez rozpoczęcia ani zamknięcia niezależnego późniejszego punktu. Każdy punkt zachowuje wszystkie pierwotne wymagania, przypisanie do źródła i dowody. Wątki oznaczone wyłącznie PROPOSED_NON_BINDING pozostają propozycjami; nie wolno ukrywać obowiązkowego kryterium przez zmianę jego kategorii.
+
+Procedura: ustalić pełne kryteria aktualnego punktu, rozliczyć wcześniejsze dowody, naprawić braki, wykonać kompilację i wymagane testy oraz audyty GATE-01–08; dopiero uzasadniony odbiór GATE-09 danego zakresu umożliwia przejście do kolejnego punktu. Gdy brakuje sprzętu, użyć wiarygodnej deterministycznej symulacji istniejącego kodu według EXECUTION_DIRECTIVE_V3; nie wymagać fizycznej powtórki już zaakceptowanej własności. Gdy obowiązkowego kryterium nie można zweryfikować, udokumentować bloker i prowadzić działania usuwające ten bloker w aktywnym punkcie. Jeśli nie można go usunąć w sesji, zatrzymać kolejkę na nim. Nie obniżać kryteriów, nie tworzyć zastępczych etapów, nie deklarować PASS na podstawie samego commitu, zakresowego testu lub decyzji governance.
+
+Przy każdej zmianie aktywnego punktu zapisać w niniejszej sekcji jego ID, dowód odbioru poprzedniego punktu, SHA oraz pozostałe obowiązkowe kryteria. Aktualizacja niniejszej procedury jest korektą dokumentacji i nie jest dowodem żadnego nowego odbioru technicznego.
 
 ## 2. Źródłowy stan dowodowy
 
@@ -199,7 +230,7 @@ Bramki GATE-01 wymagania → 02 architektura → 03 implementacja → 04 testy �
 
 S2 Tom XII: Phase0 Q4 2026; L8–L9 2027; L10 2027–2028; L11 2028–2031; L12 2031–2035+. Traktujemy te daty jako projekcję źródłową, nie zobowiązanie dostawy. Testy kontraktowe można wykonać wcześniej niż dostępność fizycznego sprzętu. Nie obiecywać dat wdrożenia i nie uruchamiać płatnych usług.
 
-Następny etap nowej linii: v49 (odzysk i kontrola manifestu) oraz v37 (testbed), po których następuje walidacja Phase0 zgodnie z zależnościami. Dotychczasowa kolejka v22–v34 nadal obowiązuje. Nie zmieniamy istniejącej automatyzacji ani ramy 20.11.2026 08:26 CET – 21.11.2026 08:26 CET. Dalsze wykonanie poza tą ramą wymaga nowej autoryzacji. Niniejsza zmiana dotyczy wyłącznie dokumentacji.
+Historyczna propozycja v49/v37 zostaje odroczona do ich miejsca w obowiązującej kolejce §1a. Najpierw rozliczyć najwcześniejsze obowiązkowe reszty wcześniejszej Roadmapy. Nie rozwijać równolegle kolejnych punktów. Nie zmieniamy istniejącej automatyzacji ani ramy 20.11.2026 08:26 CET – 21.11.2026 08:26 CET. Dalsze wykonanie poza tą ramą wymaga nowej autoryzacji. Niniejsza zmiana dotyczy wyłącznie dokumentacji.
 
 
 **v37–v39 bounded offline reference:** [implementation and test evidence](ONTOS_V37_V39_REFERENCE.md), [30-seed campaign](v37-campaign.json). 42 focused tests PASS, 7200 fixed-tape steps reproducible. v37 environment subset TESTED (full source reproduction OPEN); v38 finite thermodynamic-accounting contract PASS; v39 finite information diagnostics PASS (full integrated decision loop OPEN). No change to operational code, evaluator or existing GATE-09. Full repository regression unavailable. Historical OPEN labels remain historical; this entry governs the tested subsets.

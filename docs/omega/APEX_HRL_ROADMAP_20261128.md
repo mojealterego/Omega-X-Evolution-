@@ -1,5 +1,9 @@
 # APEX-HRL — rejestr wejściowy NVM–HTP–Loihi 2 (2026-11-28)
 
+**Stan kolejki wykonawczej: WAIT.** Nie rozpoczynać kolejnych podpunktów APEX przed odbiorem wcześniejszych obowiązkowych zobowiązań według nadrzędnej Roadmapy. Wszystkie istniejące podkontrakty, wyniki PASS i otwarte kryteria APEX pozostają zachowane.
+
+> **Obowiązująca dyspozycja użytkownika (2026-11-29): [sekwencyjny odbiór bez przeskakiwania](ONTOS_OMEGA_INFINITY_ROADMAP.md#1a-obowiązująca-kolejka-wykonawcza--bez-przeskakiwania).** W danym momencie tylko najwcześniejszy nieodebrany obowiązkowy punkt. FAIL, BLOCKED, PARTIAL i niezweryfikowane kryteria blokują dalsze punkty także wtedy, gdy są niezależne technicznie. Dopuszczalne są wyłącznie czynności konieczne do odbioru aktywnego punktu. Wcześniejsze wyniki w udokumentowanym zakresie pozostają ważne; późniejszy kod i dowody zostają zachowane, lecz nie uprawniają do kontynuacji późniejszego etapu.
+
 Źródło: materiał użytkownika „Architektura heterogeniczna NVM–HTP–Loihi 2 z zamkniętą pętlą RL: audyt luk pomiarowych, metodyka akwizycji i projekt systemu APEX-HRL”. Rejestr zachowuje wymagania i oddziela raportowane wyniki od dowodów OMEGA-X. Nie pobrano nowych surowych zbiorów ani nie potwierdzono w tej sesji aktualności zewnętrznych publikacji, datasheetów, errat i dostępności SDK. Wartości źródłowe są hipotezami/parametrami do kwalifikacji, nie wynikami własnych pomiarów. Nie zastępuje wymagań L12.
 
 ## Architektura i pakiety wykonawcze

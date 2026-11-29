@@ -1,5 +1,7 @@
 # GATE-09 — maintainer release decision (2026-11-20)
 
+> **Obowiązująca dyspozycja użytkownika (2026-11-29): [sekwencyjny odbiór bez przeskakiwania](ONTOS_OMEGA_INFINITY_ROADMAP.md#1a-obowiązująca-kolejka-wykonawcza--bez-przeskakiwania).** W danym momencie tylko najwcześniejszy nieodebrany obowiązkowy punkt. FAIL, BLOCKED, PARTIAL i niezweryfikowane kryteria blokują dalsze punkty także wtedy, gdy są niezależne technicznie. Dopuszczalne są wyłącznie czynności konieczne do odbioru aktywnego punktu. Wcześniejsze wyniki w udokumentowanym zakresie pozostają ważne; późniejszy kod i dowody zostają zachowane, lecz nie uprawniają do kontynuacji późniejszego etapu.
+
 Base main: `9613b87bf544321a7420bb7171e1e5e5d239449c`.
 
 **GATE-09 — PASS (maintainer acceptance of the current bounded release scope).**
@@ -22,4 +24,4 @@ The maintainer explicitly directs release acceptance and continuation without re
 - Complete dependency resolution and fresh full regression of current main; historical offline full test results remain historical.
 - Actual large pretrained model format/loader and adaptation, general BFT liveness beyond tested assumptions, unrestricted synthesis and theorem proving. No universal or production claim is made.
 
-No new roadmap stage. Do not reopen accepted properties without a specific defect, regression, or evidence invalidation. Continue independent implementation and verify new changes through the ordinary engineering gates. External audit, physical infrastructure reruns and external certification are not prerequisites.
+No new roadmap stage. Do not reopen accepted properties without a specific defect, regression, or evidence invalidation. Historical permission to continue independent implementation is superseded by the 2026-11-29 sequential-execution instruction linked above; the bounded release decision and all actual evidence remain unchanged. External audit, physical infrastructure reruns and external certification are not prerequisites.

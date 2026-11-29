@@ -1,5 +1,7 @@
 # OMEGA-X ONTOS L7 — supplemental research roadmap
 
+> **Obowiązująca dyspozycja użytkownika (2026-11-29): [sekwencyjny odbiór bez przeskakiwania](ONTOS_OMEGA_INFINITY_ROADMAP.md#1a-obowiązująca-kolejka-wykonawcza--bez-przeskakiwania).** W danym momencie tylko najwcześniejszy nieodebrany obowiązkowy punkt. FAIL, BLOCKED, PARTIAL i niezweryfikowane kryteria blokują dalsze punkty także wtedy, gdy są niezależne technicznie. Dopuszczalne są wyłącznie czynności konieczne do odbioru aktywnego punktu. Wcześniejsze wyniki w udokumentowanym zakresie pozostają ważne; późniejszy kod i dowody zostają zachowane, lecz nie uprawniają do kontynuacji późniejszego etapu.
+
 Status: REGISTERED / OPEN. Source: user-supplied Dokument bez nazwy(9).PDF, "OMEGA-X ONTOS (Poziom L7 / Ω)", 40 pages, 574030 bytes, SHA-256 4dc81655621585b8c2443983b6362195c8e548448fd263cb1594e31596c46a19. Baseline main: 87aa66d8e9d98599907cdae85991d9313a07a216, 2026-11-20. The operator states that Argon executed source tests. Preserve those source-reported results as provenance, not as fresh integration evidence for this repository. Raw Argon logs and the original executable source were not supplied separately. The PDF is not republished.
 
 ## Scope

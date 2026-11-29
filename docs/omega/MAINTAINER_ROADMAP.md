@@ -1,5 +1,7 @@
 # Maintainer roadmap — extended source register
 
+> **Obowiązująca dyspozycja użytkownika (2026-11-29): [sekwencyjny odbiór bez przeskakiwania](ONTOS_OMEGA_INFINITY_ROADMAP.md#1a-obowiązująca-kolejka-wykonawcza--bez-przeskakiwania).** W danym momencie tylko najwcześniejszy nieodebrany obowiązkowy punkt. FAIL, BLOCKED, PARTIAL i niezweryfikowane kryteria blokują dalsze punkty także wtedy, gdy są niezależne technicznie. Dopuszczalne są wyłącznie czynności konieczne do odbioru aktywnego punktu. Wcześniejsze wyniki w udokumentowanym zakresie pozostają ważne; późniejszy kod i dowody zostają zachowane, lecz nie uprawniają do kontynuacji późniejszego etapu.
+
 > **Roadmapa nadrzędna dalszego rozwoju (R2, 2026-11-20):** [ONTOS Ω∞: Phase0, L8–L12 i post-Ω∞](ONTOS_OMEGA_INFINITY_ROADMAP.md). Niniejszy rejestr zachowuje wszystkie wcześniejsze etapy i dowody. Nowe kryteria są w R2; nie zmienia ona historycznych wyników ani ograniczonej decyzji GATE-09.
 
 > **Current acceptance policy:** [Mandatory execution directive v3.0](EXECUTION_DIRECTIVE_V3.md) supersedes conflicting historical criteria. External audits, third-party certification and physical infrastructure reruns are not required. Accepted deterministic engineering simulations close modeled properties. Native/production claims and functional or mathematical obligations remain distinct.
