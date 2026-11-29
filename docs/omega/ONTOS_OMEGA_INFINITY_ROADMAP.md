@@ -428,3 +428,11 @@ Dokumentacja: [EXT-01..07 i kryteria](ONTOS_EXTENSIONS_V81_V87.md), [diagram sek
 **Stage 30c.1 — cross-plan feedback reducer (2026-11-29):** [evidence](OMEGA_ENGINE_CROSS_PLAN_20261129.md). 18 native unit tests PASS. Exact equal-weight campaign means, seed/plan/round deduplication, conservative abstention, canonical evidence commitment. Stage30c PARTIAL: real fenced journal ingestion, scope derivation and target-engine assessment remain OPEN; full L12 BLOCKED.
 
 **Stage 30c.2 — fenced cross-plan assessment (2026-11-29):** [evidence](OMEGA_ENGINE_FEEDBACK_ASSESSMENT_20261129.md). Real journal/engine adapter implemented and compiled, 11 new contract tests + 18 prior reducer tests PASS. Four real integration tests implemented but collection BLOCKED by missing full dependency checkout (DNS/archive transfer). Stage30c implementation present; integration acceptance/GATE-05 remain BLOCKED. No automatic promotion, release authorization or L12 acceptance.
+
+## Nadrzędna kolejność dalszego rozwoju (dyspozycja użytkownika, 2026-11-29)
+
+1. Zamknąć wszystkie obowiązujące punkty aktualnej Roadmapy, w tym APEX, z rzeczywistymi dowodami i ponownym audytem całego zakresu. Nie usuwać wymagań ani nie zmieniać statusów bez dowodów.
+2. Po odbiorze obecnego zakresu opracować kolejną obszerną generację silnika ewolucji: wymagania, architekturę, plan implementacji, kryteria odbioru i eksperymenty porównawcze. Następnie wykonać pełny cykl implementacji i audytu tej generacji.
+3. Dopiero po odbiorze nowej generacji scalić wszystkie zweryfikowane elementy w jeden nowy model badawczy — cyfrowy byt. Model nie jest tożsamy z aplikacją, awatarem ani samym formatem GGUF. Architektura, mechanizmy uczenia/inferencji i kontrakty integracyjne wymagają własnych dowodów. Nie zakładać z góry świadomości, naukowej nowości, niezależności od sprzętu ani możliwości bez treningu bez weryfikacji. Zakres pozostaje badawczy, bez zwiększania autonomicznych uprawnień, bez zmian niezależnych bramek i bez nieautoryzowanego wdrożenia.
+
+Ta dyspozycja ustala kolejność, nie oznacza rozpoczęcia ani odbioru nowej generacji. Wszystkie wcześniejsze kryteria pozostają obowiązujące.

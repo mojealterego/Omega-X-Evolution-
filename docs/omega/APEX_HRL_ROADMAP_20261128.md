@@ -44,3 +44,5 @@ Fazy źródłowe 0–3 zachowane: korpus, kwalifikacja i bliźniaki, offline/HIL
 **APEX-07b:** [INT8 fixed-shape inference and evidence](OMEGA_APEX_MLP_20261129.md). 15 new + 17 ECC tests PASS. Exact reference inference only; training, features, DVFS, independent shield/runtime integration remain OPEN.
 
 **APEX-07c:** [shielded FeRAM wear model and evidence](OMEGA_APEX_WEAR_20261129.md). 15 new + 32 ECC/MLP tests PASS. In-memory model with actual shield, least-worn copy-on-write, read/write cycle accounting and CAS; physical/persistent controller integration remains OPEN.
+
+**APEX-07d:** [ReRAM refresh/remap z ECC i dowody](OMEGA_APEX_RERAM_20261129.md). 14 testów PASS; rzeczywisty shield/ECC, model WIP, remap, weryfikacja integralności i iniekcja uszkodzeń. APEX-07 pozostaje PARTIAL; trwały i fizyczny kontroler, kalibracja, BCH, DVFS oraz integracja pozostają otwarte.
