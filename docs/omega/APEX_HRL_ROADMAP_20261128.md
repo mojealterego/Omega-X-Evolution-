@@ -42,3 +42,5 @@ Fazy źródłowe 0–3 zachowane: korpus, kwalifikacja i bliźniaki, offline/HIL
 **APEX-07a:** [native SECDED codec and evidence](OMEGA_APEX_ECC_20261129.md). 17 tests PASS; all single/double bit patterns for five payloads, independent parity oracle. Runtime integration, BCH, wear leveling and remaining requirements OPEN.
 
 **APEX-07b:** [INT8 fixed-shape inference and evidence](OMEGA_APEX_MLP_20261129.md). 15 new + 17 ECC tests PASS. Exact reference inference only; training, features, DVFS, independent shield/runtime integration remain OPEN.
+
+**APEX-07c:** [shielded FeRAM wear model and evidence](OMEGA_APEX_WEAR_20261129.md). 15 new + 32 ECC/MLP tests PASS. In-memory model with actual shield, least-worn copy-on-write, read/write cycle accounting and CAS; physical/persistent controller integration remains OPEN.
