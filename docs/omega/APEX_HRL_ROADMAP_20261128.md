@@ -38,3 +38,5 @@ Fazy źródłowe 0–3 zachowane: korpus, kwalifikacja i bliźniaki, offline/HIL
 **Stage33a update:** [evidence](OMEGA_APEX_CAMPAIGN_20261128.md). APEX-09 PARTIAL: native durable ONTOS Journal integration, exact campaign pin and independent cursor, deterministic prefix replay, CAS, rollback/tamper rejection and real spawned-process recovery. 72 APEX tests PASS (7 new). OTCM/DGM ingestion, signatures, independent deployed anchor and runtime integration remain OPEN.
 
 **Stage32b update:** [evidence](OMEGA_APEX_MPC_20261128.md). Bounded receding-horizon model MPC with exact executed-prefix replay, multi-scenario veto, advisory rejection and fallback/STOP. 83 APEX tests PASS (11 new). Adaptive RL, physical telemetry, state-coupled physics, dynamic durable integration and other original requirements remain OPEN.
+
+**APEX-07a:** [native SECDED codec and evidence](OMEGA_APEX_ECC_20261129.md). 17 tests PASS; all single/double bit patterns for five payloads, independent parity oracle. Runtime integration, BCH, wear leveling and remaining requirements OPEN.
