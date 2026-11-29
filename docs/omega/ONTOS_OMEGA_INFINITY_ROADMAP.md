@@ -424,3 +424,5 @@ Dokumentacja: [EXT-01..07 i kryteria](ONTOS_EXTENSIONS_V81_V87.md), [diagram sek
 **Stage 33a — durable APEX campaign (2026-11-28):** [evidence](OMEGA_APEX_CAMPAIGN_20261128.md). Existing native ONTOS journal integrated with actual Twin; 72 APEX tests PASS (7 new). Stage33 PARTIAL, no operational custody or OTCM/DGM integration claim. Stage30c OPEN; full L12 BLOCKED.
 
 **Stage 32b — model MPC (2026-11-28):** [evidence](OMEGA_APEX_MPC_20261128.md). Receding-horizon controller executes real Twin and replans each event. 83 APEX cases PASS. Scope partial; full APEX-HRL, Stage30c DGM and full L12 remain open/blocked.
+
+**Stage 30c.1 — cross-plan feedback reducer (2026-11-29):** [evidence](OMEGA_ENGINE_CROSS_PLAN_20261129.md). 18 native unit tests PASS. Exact equal-weight campaign means, seed/plan/round deduplication, conservative abstention, canonical evidence commitment. Stage30c PARTIAL: real fenced journal ingestion, scope derivation and target-engine assessment remain OPEN; full L12 BLOCKED.
