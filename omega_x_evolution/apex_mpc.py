@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from itertools import product
 from .apex_planner import Event, Plan, Release, Scenario, evaluate, _work
 from .apex_twin import Parameters, Snapshot, Twin, integer
+from .apex_pid import Config as PIDConfig, State as PIDState, update as pid_update
 
 
 @dataclass(frozen=True, slots=True)
@@ -19,7 +20,7 @@ class Run:
     advice_rejections: int
 
 
-def run_mpc(work, scenarios, actual, delays, deadline_ms, *, horizon=3, advisory=None) -> Run:
+def run_mpc(work, scenarios, actual, delays, deadline_ms, *, horizon=3, advisory=None, pid=None) -> Run:
     _work(work)
     if (len(work) > 16 or type(scenarios) is not tuple or not 1 <= len(scenarios) <= 8
             or type(actual) is not Scenario or actual not in scenarios
@@ -36,6 +37,12 @@ def run_mpc(work, scenarios, actual, delays, deadline_ms, *, horizon=3, advisory
     if advisory is not None and (type(advisory) is not tuple or len(advisory) != len(work)
                                  or any(type(d) is not int or d not in delays for d in advisory)):
         raise ValueError('advisory schedule')
+    if pid is not None:
+        if (type(pid) is not PIDConfig or advisory is not None
+                or any(pid.target_mc >= s.limits.max_temp_mc for s in scenarios)):
+            raise ValueError('invalid or conflicting PID advice')
+        pid_update(pid, PIDState(), actual.parameters.ambient_mc, delays)
+    pid_state = PIDState()
     twin = Twin(actual.limits, actual.parameters)
     committed = ()
     replans = evaluations = rejected = 0
@@ -64,9 +71,18 @@ def run_mpc(work, scenarios, actual, delays, deadline_ms, *, horizon=3, advisory
                 results.append(r)
             return (now, max(r.peak_mc for r in results), sequence, events[i])
 
-        best = predict(advisory[i:i+n]) if advisory is not None else None
-        if advisory is not None and best is None:
+        sequence = advisory[i:i+n] if advisory is not None else None
+        if pid is not None:
+            proposed_state, delay = pid_update(pid, pid_state, twin.snapshot.temp_mc, delays)
+            sequence = (delay,)*n
+        best = predict(sequence) if sequence is not None else None
+        if sequence is not None and best is None:
             rejected += 1
+            if pid is not None:
+                # Freeze integral on external veto; keep the latest error sample.
+                pid_state = PIDState(pid_state.integral, proposed_state.previous_error)
+        elif pid is not None:
+            pid_state = proposed_state
         if best is None:
             feasible = (p for seq in product(sorted(delays), repeat=n)
                         if (p := predict(seq)) is not None)
