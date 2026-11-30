@@ -22,11 +22,13 @@ Zakres operacyjny nie rozszerza zgody operatora. Nie zmieniamy harmonogramu, mec
 
 **Dyspozycja użytkownika z 2026-11-29; baza aktualizacji:** `7828202a08f0380e441d0a7e24e009cc34d21f9e`. Ta sekcja ma pierwszeństwo przed historycznymi zaleceniami „Next”, zgodami na niezależne zadania i równoległą implementację oraz dawną zgodą na kontynuację pomimo technicznych reszt. Nie zmienia istniejącego zakresu ograniczonego GATE-09 ani wyników testów. Nie ustanawia nowej Roadmapy ani nowych wersji.
 
-**Bieżący punkt: v22 — rozliczenie pierwszego niezamkniętego zakresu z pierwotnej kolejki v22–v34.** Najpierw sprawdzić zachowane dowody v1–v21 z CLOSURE_REGISTER; jeśli ujawnią wcześniejszy obowiązkowy nieodebrany warunek, jego domknięcie ma pierwszeństwo i należy przesunąć wskaźnik na ten warunek. Dla v22 wykorzystać istniejące dowody HYBRID dotyczące logicznego klastra i recovery; rozliczyć rzeczywiście obowiązkowe kontrakty Ray/integracji i zależności, bez powtarzania zaliczonych symulacji ani wymagania fizycznego klastra. Status v22 do rozliczenia: dotychczasowy ograniczony PASS zachowany, pełny zakres niepotwierdzony. Nie rozpoczynać v24 ani innego punktu przed odbiorem v22.
+**Bieżący punkt: v11 — porównawcze benchmarki (IN_PROGRESS).** Przegląd README, CLOSURE_REGISTER, EVOLUTION_V7_V9, EVOLUTION_V10_V12, EVOLUTION_V13_V15, EVOLUTION_V19_V20 i SIMULATION_ACCEPTANCE_V361 ujawnił wcześniejsze jawnie nierozliczone porównanie zewnętrzne v11. v7/v13 szersza nieograniczona równoważność nie jest utożsamiana z już odebranym ograniczonym IR; v9 ma zapisany odbiór checkpointu w ograniczonym zakresie. Nie przypisywać pełnego PASS całemu v1–v10 bez dowodów. W razie ujawnienia wcześniejszego obowiązkowego braku rozliczyć go przed v11. [Wykonanie v11](V11_SELECTOR_COMPARISON_20261130.md): rzeczywisty kod selektora Shinka, 9 testów, 100 przebiegów × 128 prób, dwa identyczne raporty. Pełne zewnętrzne systemy i pełna regresja nadal wymagają realizacji. v22 i wszystkie późniejsze punkty WAIT. Nie przeskakiwać.
 
 | Kolejność istniejących zobowiązań | Stan wykonawczy |
 |---|---|
-| Rejestr v1–v21 (wyłącznie nierozliczone obowiązkowe kryteria) oraz v22 | AKTYWNY: najwcześniejszy nierozliczony warunek; pozostałe czekają |
+| Rejestr v1–v10 (wyłącznie nierozliczone obowiązkowe kryteria) | Zachować udowodnione odbiory; wcześniejszy ujawniony brak ma pierwszeństwo |
+| v11 — porównawcze benchmarki | IN_PROGRESS |
+| v12–v22 | WAIT |
 | v23–v36 (w szczególności reszty v24–v28, v31–v34) | WAIT; rozpatrywać pojedyncze wersje w kolejności, zachować udowodnione PASS |
 | ONTOS L7 v37–v48 | WAIT |
 | Phase0 v49–v54 (w tym 33 źródła oraz P0-01–P0-10) | WAIT |
