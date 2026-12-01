@@ -62,7 +62,7 @@ quantum = ["dwave-system>=1.29,<2"]
 llm = ["torch", "transformers", "safetensors"]
 llm-native = ["torch", "safetensors", "sentencepiece"]
 tpu = ["jax"]
-benchmark-v11 = ["optuna==4.8.0", "scikit-learn==1.8.0", "numpy==2.3.5", "scipy==1.17.0"]
+benchmark-v11 = ["optuna==4.8.0", "scikit-learn==1.8.0", "numpy==2.3.5", "scipy==1.17.0", "PyYAML==6.0.3", "typing_extensions==4.16.0"]
 
 [project.scripts]
 omega-x-evolution = "omega_x_evolution.__main__:main"

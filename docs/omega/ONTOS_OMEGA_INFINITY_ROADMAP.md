@@ -34,6 +34,8 @@ Uzupełnienie 2026-12-01: [v11 weryfikator i replay dowodów](V11_EVIDENCE_REPLA
 
 Uzupełnienie 2026-12-01: [v11 rzeczywista pętla DGM w SIL](V11_DGM_OUTER_SIL_20261201.md). Pełny upstream DGM_outer.py i rzeczywista kwalifikacja potomków; symulowane granice LLM/Docker, rzeczywisty interpreter, 24 przebiegi, 1699908 wizyt AST, 84/84 testy odzyskanego zakresu (11 nowych). Odrzucenie niekompletnego wyniku przez oryginalny filtr. Odbiór SIL w badanym zakresie PASS; nie oznacza pełnej reprodukcji DGM/AlphaEvolve ani regresji całego repo. v11 nadal IN_PROGRESS, późniejsze punkty WAIT.
 
+Uzupełnienie 2026-12-01: [v11 oficjalny minimalny AlphaEvolve w SIL](V11_ALPHAEVOLVE_SIL_20261201.md). Siedem oryginalnych plików DeepMind zgodnych bajtowo, pełne async_run, obie bazy, prompt/parser/logger; symulowane granice Gemini/Docker. 13 nowych testów PASS, 36 przebiegów, 2549862 wizyt AST; wariant wyspowy AlphaEvolve 4 wygrane i 2 remisy względem adaptera OMEGA. Zachowano negatywne wyniki. Nie jest to reprodukcja pełnego systemu produkcyjnego ani pełna regresja. v11 IN_PROGRESS; wszystkie późniejsze punkty WAIT.
+
 | Kolejność istniejących zobowiązań | Stan wykonawczy |
 |---|---|
 | Rejestr v1–v10 (wyłącznie nierozliczone obowiązkowe kryteria) | Zachować udowodnione odbiory; wcześniejszy ujawniony brak ma pierwszeństwo |
