@@ -1,0 +1,28 @@
+# v11 — actual DGM outer-loop software-in-the-loop (2026-12-01)
+
+Base main 9a86ec409f3b8a113d234961eb6f0c55016fcdb4. Continue current v11, no later item started. Whole original DGM_outer.py main and original metadata parser, qualification and archive logic execute in a separate Python process. Source: jennyzzt/dgm at a565fd2d1dca504ef5104a7cc0f3bdc4ab9b4fd2. Apache-2.0 license already retained in third_party/dgm/LICENSE. Vendored files differ from upstream only by stripping trailing whitespace (verified by applying that exact transformation to the API sources and comparing Git blobs to local files):
+
+| File | Original blob | Normalized blob |
+|---|---|---|
+| DGM_outer.py | 2c87f4bdc303d0ab3c4ad2333b03ecf0a74392be | 7cd0d2176d91a6346604c79a872cbc0b30454569 |
+| utils/evo_utils.py | 0fb73e33afe7109dd44c9531f05c1600a51e73cc | 1294d6bc8ae81a97e5cee378d29b49846044ff6b |
+| utils/common_utils.py | f0bc3aa9f3a9245088b31ecca42e3e648ffef287 | f0bc3aa9f3a9245088b31ecca42e3e648ffef287 |
+
+## Model and scope
+
+Actual upstream outer loop, real threads, file metadata and real qualification function. Use default score_child_prop and keep_all, polyglot mode, shallow evaluation, no_full_eval, one worker and one attempt per generation. Original parser has concatenated choices literal; use its default without modifying it. Simulated external self_improve boundary mutates fixed seven-node expressions with a deterministic RNG, executes actual OMEGA Expression on each training observation, records genuinely measured error and resolved/unresolved IDs. Docker logger replaced by local FileHandler. No LLM, Docker, real SWE-bench, real Polyglot task execution, model-code rewriting or production deployment. Context-length provider calls fail if reached. Existing DGM metadata schema used; task entry is validated, but does not condition mutation. This is a reduced infrastructure model, not an equivalent implementation of whole DGM. The OMEGA arm is a common-objective elite adapter, not full RSI. Both use the same domain and mutation, threshold 0.05 on normalized response, ranking by resolved fraction then RMSE. The threshold is an experimental choice. Every proposed expression costs seven interpreter visits per training point. Holdout evaluated once outside worker. Fresh temporary working directory, subprocess timeout 30 s, bounded request, stripped environment, source pins checked. Upstream initial copy uses fixed relative cp command in that private directory; direct --worker is an internal trusted-harness entry point, not an OS sandbox, not safe to run in arbitrary working directories. Source verification assumes trusted checkout without concurrent tampering. No untrusted candidate Python execution.
+
+One fault scenario reduces submitted-instance count after actual evaluation; original DGM filter rejects this child, archive size decreases by one, work still charged. Tests check actual generation count, exact evaluator work, replay, holdout separation, provenance, malformed input, CLI worker and tampered source. No claim of full recovery/parallelism, full upstream test suite or all external RSI systems.
+
+## Verification
+
+CPython 3.13.5, Linux 6.18.64 x86_64, NumPy 2.3.5, scikit-learn 1.8.0, pytest 9.0.2. Direct clone still fails DNS; existing recovered slice from prior replay plus three normalized upstream files. Actual full engine.py blob 2263289332d78e835c85689daec8b1299c7027c9, discovery.py d02b8cbdd17932e5d14c6e7265f0a7c8c0f339e9. New implementation Git 29b212ee73f9a7dfc34d4726c91e9fd441dd601a, SHA256 0e971e9b8e43dae2a6a6c884122bfe66a91442a97bbd9ea57d35452f992e180c; tests Git 0777f102a0d12c5adee9f710ae8809ca4127806c SHA256 5a93714990461818e6909ac869bf427ee694436916b23a7ef59cd9a29bb24cb1. RED missing module, collection error. Initial GREEN 10 passed. Final pytest -q tests in isolated recovered tree: 84 passed in 12.80s, exit 0 (73 existing + 11 new). Test IDs = pytest node IDs. compileall -q omega_x_evolution tests third_party/dgm/upstream shinka exit 0. [Regression log](evidence/v11-dgm-outer-20261201/regression.log) SHA256 e17dc73fea03e8d2e08729cbb3cabad63240799c469d4028c8cbc740294951d0.
+
+Run python -m omega_x_evolution.v11_dgm_outer --budget 49 on checkout with benchmark-v11 deps. Two measured datasets, same previously committed frozen split, new search seeds 4101–4103, 49 evaluations including initial, 48 generations per DGM run. Six pairs × ABBA/BAAB = 24 runs, 1176 evaluations, 1699908 training AST visits. Exact repeated deterministic results (including trajectories and DGM archive state); wall times recorded but not equal or claimed comparable CPU work. No new independent holdout; previous use of datasets precludes untouched-test claims. Manifest SHA256 15d1191effd4af28b161f8f331ee94249c4961b3e40c4a49cc562755cff9179d. [Report](evidence/v11-dgm-outer-20261201/report.json.gz) gzip SHA256 9e1c1af36642ef54f86a29de33c1cebf73aa9b9982d597746eedb345fac59338; uncompressed SHA256 305e1006847e19875ff7df917de362423388afba47bd5f7da6f7294c855a2de8.
+
+| Arm | Iris mean holdout RMSE | Diabetes mean holdout RMSE | Iris resolved fraction | Diabetes resolved fraction |
+|---|---:|---:|---:|---:|
+| omega-elite | 0.19810392642460567 | 0.19619292273576563 | 0.08888888888888889 | 0.18960244648318045 |
+| dgm-outer-sim | 0.2420975086689322 | 0.18982973971031192 | 0.1 | 0.17125382262996944 |
+
+RMSE 1 win, 4 ties, 1 loss for omega (absolute tolerance 1e-12). No claim of statistical superiority. Scope PASS: actual upstream outer-loop SIL, common bounded evaluator, fault rejection, focused regression. v11 remains IN_PROGRESS: full named external RSI comparison and full repo regression not complete. AlphaEvolve original implementation not reproduced. No advancement to v12.

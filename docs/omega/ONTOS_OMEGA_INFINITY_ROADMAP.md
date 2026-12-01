@@ -32,6 +32,8 @@ Uzupełnienie 2026-12-01: [v11 pełny optymalizator Optuna na danych pomiarowych
 
 Uzupełnienie 2026-12-01: [v11 weryfikator i replay dowodów](V11_EVIDENCE_REPLAY_20261201.md). Odzyskano pełny engine.py i 20 pozostałych istniejących plików z weryfikacją Git blob. 73/73 testy zakresu v11 PASS, w tym 20 nowych; 360 ponownych przebiegów, obejmujących 4 kampanie i dodatkowe odtworzenie pełnej reprezentacji DGM (nie niezależna kampania). Historyczne czasy walidowane strukturalnie, nie odtwarzane jako identyczne pomiary. Pełny checkout i pełne porównania z nazwanymi systemami RSI nadal niewykonane. v11 IN_PROGRESS; wszystkie późniejsze punkty WAIT.
 
+Uzupełnienie 2026-12-01: [v11 rzeczywista pętla DGM w SIL](V11_DGM_OUTER_SIL_20261201.md). Pełny upstream DGM_outer.py i rzeczywista kwalifikacja potomków; symulowane granice LLM/Docker, rzeczywisty interpreter, 24 przebiegi, 1699908 wizyt AST, 84/84 testy odzyskanego zakresu (11 nowych). Odrzucenie niekompletnego wyniku przez oryginalny filtr. Odbiór SIL w badanym zakresie PASS; nie oznacza pełnej reprodukcji DGM/AlphaEvolve ani regresji całego repo. v11 nadal IN_PROGRESS, późniejsze punkty WAIT.
+
 | Kolejność istniejących zobowiązań | Stan wykonawczy |
 |---|---|
 | Rejestr v1–v10 (wyłącznie nierozliczone obowiązkowe kryteria) | Zachować udowodnione odbiory; wcześniejszy ujawniony brak ma pierwszeństwo |
