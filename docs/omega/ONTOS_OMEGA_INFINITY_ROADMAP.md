@@ -26,6 +26,8 @@ Zakres operacyjny nie rozszerza zgody operatora. Nie zmieniamy harmonogramu, mec
 
 Uzupełnienie 2026-12-01: [v11 DGM selector AB/BA](V11_DGM_ABBA_20261201.md), 16 testów, 160 rzeczywistych przebiegów w dwóch kampaniach, potwierdzona zgodność oryginalnej reguły DGM i zamrożonego holdoutu. Dostarczona Master Spec 0.2 zarejestrowana jako źródło wymagań, bez nowej Roadmapy i bez przedwczesnej konwergencji. Zakres v11 nadal IN_PROGRESS.
 
+Uzupełnienie 2026-12-01: [v11 OpenEvolve weighting i budżet AST](V11_OPEN_NODE_BUDGET_20261201.md), 11 testów, 128 przebiegów, 15480 propozycji, identyczny limit pracy interpretera, nowe syntetyczne zadania i pełne surowe pomiary. Ablacja komponentu; pełne zewnętrzne systemy i regresja nadal wymagają realizacji. v11 pozostaje IN_PROGRESS.
+
 | Kolejność istniejących zobowiązań | Stan wykonawczy |
 |---|---|
 | Rejestr v1–v10 (wyłącznie nierozliczone obowiązkowe kryteria) | Zachować udowodnione odbiory; wcześniejszy ujawniony brak ma pierwszeństwo |
