@@ -30,6 +30,8 @@ Uzupełnienie 2026-12-01: [v11 OpenEvolve weighting i budżet AST](V11_OPEN_NODE
 
 Uzupełnienie 2026-12-01: [v11 pełny optymalizator Optuna na danych pomiarowych i dokładnie równy budżet ewaluatora](V11_NATIVE_OPTUNA_20261201.md). 15 nowych testów, 36 rzeczywistych przebiegów, 713664 wywołania train, 4995648 wizyt AST. Niezależne źródła Iris/Diabetes, pełne TPE/Random, ograniczony adapter elitarny OMEGA. Nie zastępuje pełnych porównań z nazwanymi systemami RSI. v11 nadal IN_PROGRESS; pozostałe punkty WAIT.
 
+Uzupełnienie 2026-12-01: [v11 weryfikator i replay dowodów](V11_EVIDENCE_REPLAY_20261201.md). Odzyskano pełny engine.py i 20 pozostałych istniejących plików z weryfikacją Git blob. 73/73 testy zakresu v11 PASS, w tym 20 nowych; 360 ponownych przebiegów, obejmujących 4 kampanie i dodatkowe odtworzenie pełnej reprezentacji DGM (nie niezależna kampania). Historyczne czasy walidowane strukturalnie, nie odtwarzane jako identyczne pomiary. Pełny checkout i pełne porównania z nazwanymi systemami RSI nadal niewykonane. v11 IN_PROGRESS; wszystkie późniejsze punkty WAIT.
+
 | Kolejność istniejących zobowiązań | Stan wykonawczy |
 |---|---|
 | Rejestr v1–v10 (wyłącznie nierozliczone obowiązkowe kryteria) | Zachować udowodnione odbiory; wcześniejszy ujawniony brak ma pierwszeństwo |

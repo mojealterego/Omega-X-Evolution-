@@ -1,0 +1,108 @@
+{
+  "base_commit": "2d4c84556f93c18302a82750978d1e3c1f72d75f",
+  "commands": {
+    "compile": "python -m compileall -q omega_x_evolution shinka tests",
+    "regression": "python -m pytest -q tests",
+    "replay": "python -m omega_x_evolution.v11_evidence_replay PATH --sha256 PIN"
+  },
+  "compile_exit": 0,
+  "environment": {
+    "packages": {
+      "numpy": "2.3.5",
+      "optuna": "4.8.0",
+      "pytest": "9.0.2",
+      "scikit-learn": "1.8.0",
+      "scipy": "1.17.0"
+    },
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]"
+  },
+  "full_external_rsi_comparison": false,
+  "full_repository_regression": false,
+  "regression_exit": 0,
+  "regression_log": "........................................................................ [ 98%]\n.                                                                        [100%]\n73 passed in 8.07s\n",
+  "regression_log_sha256": "fd245ad07785fed6236ba126d5c7b148589deacb5455bda13b3e05d5948a40bf",
+  "release_authorized": false,
+  "replays": {
+    "dgm-full-verified": {
+      "deterministic_sha256": "da7ec9c395e4ebfac6ccef060545235e6a797159a0e9bc4997be8c92326b0ea9",
+      "fresh_runs": 80,
+      "historical_timing_records": 160,
+      "manifest_sha256": "84fc82dcef33399d48300a0e1884dbed33e6d0d04774c1fd6164785e11609414",
+      "release_authorized": false,
+      "schema": "omega-v11-dgm-selector-abba-v1",
+      "source_sha256": "c5acfa9a6b5d6dd28336556dec00a2e587ac73875ee22844a1912e7f02b0220f",
+      "verified_method_records": 40,
+      "verified_pairs": 20
+    },
+    "dgm-verified": {
+      "deterministic_sha256": "da7ec9c395e4ebfac6ccef060545235e6a797159a0e9bc4997be8c92326b0ea9",
+      "fresh_runs": 80,
+      "historical_timing_records": 160,
+      "manifest_sha256": "84fc82dcef33399d48300a0e1884dbed33e6d0d04774c1fd6164785e11609414",
+      "release_authorized": false,
+      "schema": "omega-v11-dgm-selector-abba-v1",
+      "source_sha256": "050e18643d469e6cfa239234f26695f3e6edc21ceb92b61c4b94f8c10576a908",
+      "verified_method_records": 40,
+      "verified_pairs": 20
+    },
+    "native-verified": {
+      "deterministic_sha256": "613ce209f429cccc9e6aaf9d0728500a4101ecd81f354c2fb017e4b099f941ca",
+      "fresh_runs": 36,
+      "historical_timing_records": 36,
+      "manifest_sha256": "15d1191effd4af28b161f8f331ee94249c4961b3e40c4a49cc562755cff9179d",
+      "release_authorized": false,
+      "schema": "omega-v11-native-optimizer-v1",
+      "source_sha256": "878c43df9d9d8b2bb98cb11cca4dbc4a3fc296181b3e2156538e8cb722260b91",
+      "verified_method_records": 18,
+      "verified_pairs": 6
+    },
+    "open-verified": {
+      "deterministic_sha256": "b6d1b8f708c2a0f9ab3dd0ba6d11cfa4b90d49cc3a5143d6a977aad51cfa6fcc",
+      "fresh_runs": 64,
+      "historical_timing_records": 128,
+      "manifest_sha256": "e4a12597de2014db6b5caa0607689e9e2df5d5f52b7d8f3a3d8e739b2410439b",
+      "release_authorized": false,
+      "schema": "omega-v11-openevolve-weighting-v1",
+      "source_sha256": "8f2fb745915839e5612ff240159f0569ead1f18f5918751060f78a367c23c4de",
+      "verified_method_records": 32,
+      "verified_pairs": 16
+    },
+    "shinka-verified": {
+      "deterministic_sha256": "8cfc688a8043bd726a880c2ad7740e351655e5eda97a856ddb670f4955c5ee71",
+      "fresh_runs": 100,
+      "historical_timing_records": 0,
+      "manifest_sha256": "5788567c05dc7585b060857b8970aa89a54298210782c4723160082c01d56730",
+      "release_authorized": false,
+      "schema": "omega-v11-selector-comparison-v1",
+      "source_sha256": "39f18f2436dfd3b8330852483a124767b1bea36376e33bb7591f6b3a06b376af",
+      "verified_method_records": 100,
+      "verified_pairs": 20
+    }
+  },
+  "source_blobs": {
+    "omega_x_evolution/__init__.py": "2912b656166f79fe631e6ab48f167429cad6ccea",
+    "omega_x_evolution/benchmarks.py": "9ccfd485805c0f9983cb6ad6703fa3973b0897fb",
+    "omega_x_evolution/checkpoint.py": "bad758b239b8a227490154ecee7496272481639c",
+    "omega_x_evolution/discovery.py": "d02b8cbdd17932e5d14c6e7265f0a7c8c0f339e9",
+    "omega_x_evolution/engine.py": "2263289332d78e835c85689daec8b1299c7027c9",
+    "omega_x_evolution/external_benchmark.py": "a89511582a1d1989ea9d54f5dea30de087bcb2de",
+    "omega_x_evolution/knowledge.py": "e4581090d519d2aad36fbf1c76ada34f0aa188d2",
+    "omega_x_evolution/meta.py": "94a203e86072c3d5439f473366d8652532e9ca32",
+    "omega_x_evolution/v11_dgm_benchmark.py": "5810b3b4cb0649fa90c90f4cc36283fe421b1aaa",
+    "omega_x_evolution/v11_evidence_replay.py": "a2b177242d50989f8a416c8452126df24e48c3c1",
+    "omega_x_evolution/v11_native_benchmark.py": "49aef0333932a8b3242b17fdc206f88faa826b66",
+    "omega_x_evolution/v11_open_benchmark.py": "d9a553cf6b61aa7002533b47245760b111fa8ddd",
+    "omega_x_evolution/workers.py": "eed49e135ca312464a237979069c8c61b25b59ae",
+    "shinka/__init__.py": "867be01665120408562d6335c5def27bf664f9b2",
+    "shinka/database/__init__.py": "79c87747db74479466cbe99a631e1b38bb9354d1",
+    "shinka/database/island_sampler.py": "5f28f6b6ae9fb02c9ef0e30a9db7f86507e14430",
+    "shinka/env.py": "998c43e6b478f7c4e376de2c88dfe95347f91328",
+    "tests/test_external_benchmark.py": "9e62816104ddca7f4f713f6a9cfb147cf53e459d",
+    "tests/test_omega_v11.py": "65580aad4751547a841bea14821b69a654db4589",
+    "tests/test_v11_dgm_benchmark.py": "97932bdcbe5c2a9b57e940b38b20ef7a6e9dfdb8",
+    "tests/test_v11_evidence_replay.py": "8c23f84d754f3dcb033c56d1cc0ee57066357416",
+    "tests/test_v11_native_benchmark.py": "242284747765c03757c203bf032e6d6308ca7857",
+    "tests/test_v11_open_benchmark.py": "5a8cd43f30587189434c8368296e2a4ec2ce9545"
+  }
+}
