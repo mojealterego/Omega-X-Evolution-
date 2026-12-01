@@ -24,6 +24,8 @@ Zakres operacyjny nie rozszerza zgody operatora. Nie zmieniamy harmonogramu, mec
 
 **Bieżący punkt: v11 — porównawcze benchmarki (IN_PROGRESS).** Przegląd README, CLOSURE_REGISTER, EVOLUTION_V7_V9, EVOLUTION_V10_V12, EVOLUTION_V13_V15, EVOLUTION_V19_V20 i SIMULATION_ACCEPTANCE_V361 ujawnił wcześniejsze jawnie nierozliczone porównanie zewnętrzne v11. v7/v13 szersza nieograniczona równoważność nie jest utożsamiana z już odebranym ograniczonym IR; v9 ma zapisany odbiór checkpointu w ograniczonym zakresie. Nie przypisywać pełnego PASS całemu v1–v10 bez dowodów. W razie ujawnienia wcześniejszego obowiązkowego braku rozliczyć go przed v11. [Wykonanie v11](V11_SELECTOR_COMPARISON_20261130.md): rzeczywisty kod selektora Shinka, 9 testów, 100 przebiegów × 128 prób, dwa identyczne raporty. Pełne zewnętrzne systemy i pełna regresja nadal wymagają realizacji. v22 i wszystkie późniejsze punkty WAIT. Nie przeskakiwać.
 
+Uzupełnienie 2026-12-01: [v11 DGM selector AB/BA](V11_DGM_ABBA_20261201.md), 16 testów, 160 rzeczywistych przebiegów w dwóch kampaniach, potwierdzona zgodność oryginalnej reguły DGM i zamrożonego holdoutu. Dostarczona Master Spec 0.2 zarejestrowana jako źródło wymagań, bez nowej Roadmapy i bez przedwczesnej konwergencji. Zakres v11 nadal IN_PROGRESS.
+
 | Kolejność istniejących zobowiązań | Stan wykonawczy |
 |---|---|
 | Rejestr v1–v10 (wyłącznie nierozliczone obowiązkowe kryteria) | Zachować udowodnione odbiory; wcześniejszy ujawniony brak ma pierwszeństwo |
