@@ -28,6 +28,8 @@ Uzupełnienie 2026-12-01: [v11 DGM selector AB/BA](V11_DGM_ABBA_20261201.md), 16
 
 Uzupełnienie 2026-12-01: [v11 OpenEvolve weighting i budżet AST](V11_OPEN_NODE_BUDGET_20261201.md), 11 testów, 128 przebiegów, 15480 propozycji, identyczny limit pracy interpretera, nowe syntetyczne zadania i pełne surowe pomiary. Ablacja komponentu; pełne zewnętrzne systemy i regresja nadal wymagają realizacji. v11 pozostaje IN_PROGRESS.
 
+Uzupełnienie 2026-12-01: [v11 pełny optymalizator Optuna na danych pomiarowych i dokładnie równy budżet ewaluatora](V11_NATIVE_OPTUNA_20261201.md). 15 nowych testów, 36 rzeczywistych przebiegów, 713664 wywołania train, 4995648 wizyt AST. Niezależne źródła Iris/Diabetes, pełne TPE/Random, ograniczony adapter elitarny OMEGA. Nie zastępuje pełnych porównań z nazwanymi systemami RSI. v11 nadal IN_PROGRESS; pozostałe punkty WAIT.
+
 | Kolejność istniejących zobowiązań | Stan wykonawczy |
 |---|---|
 | Rejestr v1–v10 (wyłącznie nierozliczone obowiązkowe kryteria) | Zachować udowodnione odbiory; wcześniejszy ujawniony brak ma pierwszeństwo |

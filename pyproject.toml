@@ -62,6 +62,7 @@ quantum = ["dwave-system>=1.29,<2"]
 llm = ["torch", "transformers", "safetensors"]
 llm-native = ["torch", "safetensors", "sentencepiece"]
 tpu = ["jax"]
+benchmark-v11 = ["optuna==4.8.0", "scikit-learn==1.8.0", "numpy==2.3.5", "scipy==1.17.0"]
 
 [project.scripts]
 omega-x-evolution = "omega_x_evolution.__main__:main"
@@ -133,6 +134,7 @@ shinka = [
 dev = [
     "pytest>=6.0",
     "pytest-cov",
+    "optuna==4.8.0",
     "ruff==0.15.6",
     "mypy",
     "black",
