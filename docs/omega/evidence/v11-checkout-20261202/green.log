@@ -1,0 +1,8 @@
+...............                                                          [100%]
+=============================== warnings summary ===============================
+tests/test_v11_checkout.py::test_tampering_denied[duplicate]
+  /usr/lib/python3.13/zipfile/__init__.py:1642: UserWarning: Duplicate name: 'repo-85472ec8ffc806ddb4b4ce2114bd058a3502d7aa/src/a.py'
+    return self._open_to_write(zinfo, force_zip64=force_zip64)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+15 passed, 1 warning in 0.34s

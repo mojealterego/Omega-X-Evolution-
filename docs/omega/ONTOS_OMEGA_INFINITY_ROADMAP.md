@@ -36,6 +36,8 @@ Uzupełnienie 2026-12-01: [v11 rzeczywista pętla DGM w SIL](V11_DGM_OUTER_SIL_2
 
 Uzupełnienie 2026-12-01: [v11 oficjalny minimalny AlphaEvolve w SIL](V11_ALPHAEVOLVE_SIL_20261201.md). Siedem oryginalnych plików DeepMind zgodnych bajtowo, pełne async_run, obie bazy, prompt/parser/logger; symulowane granice Gemini/Docker. 13 nowych testów PASS, 36 przebiegów, 2549862 wizyt AST; wariant wyspowy AlphaEvolve 4 wygrane i 2 remisy względem adaptera OMEGA. Zachowano negatywne wyniki. Nie jest to reprodukcja pełnego systemu produkcyjnego ani pełna regresja. v11 IN_PROGRESS; wszystkie późniejsze punkty WAIT.
 
+Uzupełnienie 2026-12-02: [v11 odzyskiwanie i integralność pełnego drzewa źródeł](V11_CHECKOUT_RECOVERY_20261202.md). 15 nowych testów PASS na rzeczywistych archiwach Git, naprawiono 2 wykryte niezgodności bezpieczeństwa. Manifest rzeczywistej bazy main: 1108 plików, 103 obiekty drzewa zweryfikowane kryptograficznie według Git, 17823947 bajtów, 270 plików testowych Python. Nie odzyskano wszystkich treści źródeł; pobranie pełnego archiwum zakończone błędem DNS. Pełna regresja nadal niewykonana. v11 IN_PROGRESS; późniejsze punkty WAIT.
+
 | Kolejność istniejących zobowiązań | Stan wykonawczy |
 |---|---|
 | Rejestr v1–v10 (wyłącznie nierozliczone obowiązkowe kryteria) | Zachować udowodnione odbiory; wcześniejszy ujawniony brak ma pierwszeństwo |

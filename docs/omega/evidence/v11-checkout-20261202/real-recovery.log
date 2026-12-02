@@ -1,0 +1,4 @@
+usage: v11_checkout.py [-h] --tree TREE --destination DESTINATION
+                       [--archive ARCHIVE] [--repository REPOSITORY]
+                       [--commit COMMIT]
+v11_checkout.py: error: <urlopen error [Errno -3] Temporary failure in name resolution>
