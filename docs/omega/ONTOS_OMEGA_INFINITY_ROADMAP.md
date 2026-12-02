@@ -38,6 +38,8 @@ Uzupełnienie 2026-12-01: [v11 oficjalny minimalny AlphaEvolve w SIL](V11_ALPHAE
 
 Uzupełnienie 2026-12-02: [v11 odzyskiwanie i integralność pełnego drzewa źródeł](V11_CHECKOUT_RECOVERY_20261202.md). 15 nowych testów PASS na rzeczywistych archiwach Git, naprawiono 2 wykryte niezgodności bezpieczeństwa. Manifest rzeczywistej bazy main: 1108 plików, 103 obiekty drzewa zweryfikowane kryptograficznie według Git, 17823947 bajtów, 270 plików testowych Python. Nie odzyskano wszystkich treści źródeł; pobranie pełnego archiwum zakończone błędem DNS. Pełna regresja nadal niewykonana. v11 IN_PROGRESS; późniejsze punkty WAIT.
 
+Uzupełnienie 2026-12-02: [niezależny audyt zwycięzców v11](V11_MEASURED_AUDIT_20261202.md). 19/19 nowych testów PASS; 48 zwycięskich genomów ponownie obliczonych na oryginalnych splitach Iris/Diabetes, 13248 obserwacji, identyczne RMSE i dokładność DGM. Zweryfikowano arytmetykę budżetów 96 historycznych przebiegów, nie odtworzono ich trajektorii ani czasów. Pełny checkout nadal nieodzyskany, pełna regresja i pozostałe pełne porównania RSI nadal niewykonane. v11 IN_PROGRESS; późniejsze punkty WAIT.
+
 | Kolejność istniejących zobowiązań | Stan wykonawczy |
 |---|---|
 | Rejestr v1–v10 (wyłącznie nierozliczone obowiązkowe kryteria) | Zachować udowodnione odbiory; wcześniejszy ujawniony brak ma pierwszeństwo |

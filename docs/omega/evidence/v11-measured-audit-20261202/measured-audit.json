@@ -1,0 +1,43 @@
+{
+  "base": "89769c92c9b3c0743bff8a8241512c22fb0d23e5",
+  "full_external_systems_compared": false,
+  "full_repository_regression": false,
+  "reports": [
+    {
+      "historical_runs": 36,
+      "historical_train_nodes": 2549862,
+      "manifest_sha256": "15d1191effd4af28b161f8f331ee94249c4961b3e40c4a49cc562755cff9179d",
+      "recomputed_ast_equivalent_nodes": 34776,
+      "recomputed_observations": 4968,
+      "release_authorized": false,
+      "schema": "omega-v11-alphaevolve-sil-v1",
+      "source_sha256": "52381172b2cdb69ad875fa2df4b8bbc62edbf2cf1194a8282e8ee6398509060e",
+      "trajectory_replayed": false,
+      "verified_winners": 18
+    },
+    {
+      "historical_runs": 24,
+      "historical_train_nodes": 1699908,
+      "manifest_sha256": "15d1191effd4af28b161f8f331ee94249c4961b3e40c4a49cc562755cff9179d",
+      "recomputed_ast_equivalent_nodes": 23184,
+      "recomputed_observations": 3312,
+      "release_authorized": false,
+      "schema": "omega-v11-dgm-outer-sil-v1",
+      "source_sha256": "9e1c1af36642ef54f86a29de33c1cebf73aa9b9982d597746eedb345fac59338",
+      "trajectory_replayed": false,
+      "verified_winners": 12
+    },
+    {
+      "historical_runs": 36,
+      "historical_train_nodes": 4995648,
+      "manifest_sha256": "15d1191effd4af28b161f8f331ee94249c4961b3e40c4a49cc562755cff9179d",
+      "recomputed_ast_equivalent_nodes": 34776,
+      "recomputed_observations": 4968,
+      "release_authorized": false,
+      "schema": "omega-v11-native-optimizer-v1",
+      "source_sha256": "878c43df9d9d8b2bb98cb11cca4dbc4a3fc296181b3e2156538e8cb722260b91",
+      "trajectory_replayed": false,
+      "verified_winners": 18
+    }
+  ]
+}
