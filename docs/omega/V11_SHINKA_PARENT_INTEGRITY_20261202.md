@@ -1,0 +1,20 @@
+# v11 — Shinka parent qualification repair (2026-12-02)
+
+Base main f5d28b2110ec2ccd2c33f6cd6b4908d5d706646b. Current v11 only, no later roadmap item started. Direct git ls-remote still exits 128 because github.com cannot be resolved in the execution container. Instead the entire existing production module shinka/database/parents.py (32684 B) was recovered through the GitHub API using lossless compressed transport; local Git blob matched 50acbe2562b597126b9d524a10d95f936571f494 before modification. The full module, not a reconstruction of selected methods, was executed against actual SQLite and NumPy. Call sites in shinka/database/dbase.py were reviewed. The normal selector and explicit fix-mode selector are used in real database sampling. The full ProgramDatabase and AsyncRunner were not executed.
+
+## Actual defect and repair
+
+Normal selection admitted incorrect archived programs, invalid cached best programs and foreign-island beam parents. Global fallback could sample any row including an incorrect program. Beam metadata could persist a foreign-island parent. Explicit fix mode did not verify the returned object against its island or correctness.
+
+Changes in the production module: eligibility verifies loaded Program fields against the authoritative SQLite row; power-law archive SQL restricts candidates to correct programs; weighted cached-best fallback verifies eligibility; beam parent reuse, best-program switching and metadata writes verify island/correctness; the combined selector validates every returned parent and uses a deterministic eligible fallback ordered by score descending and ID ascending. Explicit fix mode still permits incorrect programs in the requested island and rejects inconsistent callbacks. Ineligible candidates no longer reach ordinary evolution. Empty eligible sets raise ValueError. This intentionally changes only the vendored project's selection qualification/fallback behavior; the original benchmark source remains available at the base SHA. It is not a new unmodified-upstream benchmark. The deterministic fallback ordering is an engineering choice, not a claim that upstream used that ordering.
+
+## Native verification
+
+CPython 3.13.5, NumPy 2.3.5, SQLite 3.46.1, pytest 9.0.2, Linux 6.18.64 x86_64 glibc2.41. Fixture supplies real SQLite tables and SimpleNamespace Program-shaped records via the actual selector callback contract; no simulated selection outcomes. All five actual strategies are exercised through CombinedParentSelector. Test IDs are pytest node IDs in tests/test_v11_shinka_parent_integrity.py.
+
+- RED before production change: python -m pytest -q tests/test_v11_shinka_parent_integrity.py, exit 1, 12 failed and 6 passed in 0.17s. [Complete compressed log](evidence/v11-shinka-parent-integrity-20261202/red.log.gz). Uncompressed SHA256 6b89f45a80ea9750b53268f2c70de3350a7fd102f0f1b635028722325d1b1876; compressed SHA256 21d312de504f6bcbf3710cb200bcd398a8548defd39948cb140264cc9e504707.
+- GREEN same command after repair, exit 0, 18 passed in 0.07s. [Log](evidence/v11-shinka-parent-integrity-20261202/green.log), SHA256 b8ca048f0946101b9accfffdabe21a0018aba495fc55f437a1d4cb99053365c0. 18 test IDs collected.
+- python -m compileall -q shinka/database/parents.py tests: exit 0 for recovered module and new tests.
+- Final production blob cbe62908de975395ff0542ad90a3fecfd6e13fe3, SHA256 4d6c8a677760302e88bcceeed2a795da13f788f66e73351bb32c87048e7f9e6d. Test blob 52fd1b7e528b84011b81e176eb779d69cba4a0ef, SHA256 ee27ef55a2fe07cf2aefca6b196c250f454dd1ad1ac8557edebaf6c8dbdb6ca8. Local tested source and remote blobs match exactly.
+
+Limitations: this is a native component-level regression with a SQLite contract fixture, not a complete Shinka run, not the original external benchmark. No full repository regression, concurrent database transaction/TOCTOU guarantee or production deployment claim. Added eligibility checks perform SQLite lookups; their large-archive performance is not measured. The beam strategy delegates its final fallback to the combined selector. No change to evaluator or promotion authority. v11 remains IN_PROGRESS; all later stages WAIT.

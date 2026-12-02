@@ -40,6 +40,8 @@ Uzupełnienie 2026-12-02: [v11 odzyskiwanie i integralność pełnego drzewa źr
 
 Uzupełnienie 2026-12-02: [niezależny audyt zwycięzców v11](V11_MEASURED_AUDIT_20261202.md). 19/19 nowych testów PASS; 48 zwycięskich genomów ponownie obliczonych na oryginalnych splitach Iris/Diabetes, 13248 obserwacji, identyczne RMSE i dokładność DGM. Zweryfikowano arytmetykę budżetów 96 historycznych przebiegów, nie odtworzono ich trajektorii ani czasów. Pełny checkout nadal nieodzyskany, pełna regresja i pozostałe pełne porównania RSI nadal niewykonane. v11 IN_PROGRESS; późniejsze punkty WAIT.
 
+Uzupełnienie 2026-12-02: [naprawa kwalifikacji rodziców Shinka](V11_SHINKA_PARENT_INTEGRITY_20261202.md). Odzyskano cały produkcyjny parents.py zgodny z Git. RED: 12 niezaliczonych testów i 6 zaliczonych; GREEN: 18/18 PASS. Naprawiono selekcję błędnych i obcych rodziców, walidację metadanych beam oraz deterministyczny fallback. Natywne testy selektora na SQLite; nie pełny Shinka ani regresja całego repozytorium. v11 IN_PROGRESS; późniejsze punkty WAIT.
+
 | Kolejność istniejących zobowiązań | Stan wykonawczy |
 |---|---|
 | Rejestr v1–v10 (wyłącznie nierozliczone obowiązkowe kryteria) | Zachować udowodnione odbiory; wcześniejszy ujawniony brak ma pierwszeństwo |

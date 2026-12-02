@@ -66,6 +66,17 @@ def stable_sigmoid(x: float) -> float:
         return exp_x / (1.0 + exp_x)
 
 
+def _eligible_parent(cursor, program, island_idx, *, correct=True):
+    """Check both the loaded object and the authoritative SQLite row."""
+    if (program is None or program.correct != correct
+            or (island_idx is not None and program.island_idx != island_idx)):
+        return False
+    cursor.execute("SELECT correct, island_idx FROM programs WHERE id = ?", (program.id,))
+    row = cursor.fetchone()
+    return (row is not None and row["correct"] == int(correct)
+            and row["island_idx"] == program.island_idx)
+
+
 class ParentSamplingStrategy(ABC):
     """Abstract base class for parent sampling strategies."""
 
@@ -111,11 +122,12 @@ class PowerLawSamplingStrategy(ParentSamplingStrategy):
             self.cursor.execute(
                 """SELECT a.program_id FROM archive a
                    JOIN programs p ON a.program_id = p.id
-                   WHERE p.island_idx = ?""",
+                   WHERE p.correct = 1 AND p.island_idx = ?""",
                 (self.island_idx,),
             )
         else:
-            self.cursor.execute("SELECT program_id FROM archive")
+            self.cursor.execute("SELECT a.program_id FROM archive a JOIN programs p "
+                                "ON a.program_id = p.id WHERE p.correct = 1")
 
         archived_rows = self.cursor.fetchall()
 
@@ -127,7 +139,7 @@ class PowerLawSamplingStrategy(ParentSamplingStrategy):
             archived_programs = []
             for prog_id in archived_program_ids:
                 prog = self.get_program(prog_id)
-                if prog:
+                if _eligible_parent(self.cursor, prog, self.island_idx):
                     archived_programs.append(prog)
 
             if archived_programs:
@@ -269,9 +281,7 @@ class WeightedSamplingStrategy(ParentSamplingStrategy):
             # Fallback to best program
             if self.best_program_id:
                 best_prog = self.get_program(self.best_program_id)
-                if best_prog and (
-                    self.island_idx is None or best_prog.island_idx == self.island_idx
-                ):
+                if _eligible_parent(self.cursor, best_prog, self.island_idx):
                     logger.info(f"Weighted: Using best program {self.best_program_id}")
                     return best_prog
 
@@ -475,7 +485,7 @@ class BeamSearchSamplingStrategy(ParentSamplingStrategy):
             # Get top programs and select one
             if self.get_best_program_func:
                 best_program = self.get_best_program_func()
-                if best_program:
+                if _eligible_parent(self.cursor, best_program, self.island_idx):
                     self.beam_search_parent_id = best_program.id
                     self._try_update_metadata(
                         "beam_search_parent_id", self.beam_search_parent_id
@@ -489,7 +499,7 @@ class BeamSearchSamplingStrategy(ParentSamplingStrategy):
         # Use the current beam search parent
         if self.beam_search_parent_id:
             parent = self.get_program(self.beam_search_parent_id)
-            if parent:
+            if _eligible_parent(self.cursor, parent, self.island_idx):
                 # Check if we should continue with this parent based on num_beams
                 self.cursor.execute(
                     "SELECT COUNT(*) FROM programs WHERE parent_id = ?",
@@ -507,7 +517,7 @@ class BeamSearchSamplingStrategy(ParentSamplingStrategy):
                     # This parent has enough children, select a new one
                     if self.get_best_program_func:
                         best_program = self.get_best_program_func()
-                        if best_program:
+                        if _eligible_parent(self.cursor, best_program, self.island_idx):
                             self.beam_search_parent_id = best_program.id
                             self._try_update_metadata(
                                 "beam_search_parent_id", self.beam_search_parent_id
@@ -521,14 +531,12 @@ class BeamSearchSamplingStrategy(ParentSamplingStrategy):
 
         # Fallback to best program
         if self.best_program_id:
-            return self.get_program(self.best_program_id)
+            parent = self.get_program(self.best_program_id)
+            if _eligible_parent(self.cursor, parent, self.island_idx):
+                return parent
 
-        # Final fallback
-        self.cursor.execute(
-            "SELECT id FROM programs WHERE correct = 1 ORDER BY RANDOM() LIMIT 1"
-        )
-        row = self.cursor.fetchone()
-        return self.get_program(row["id"]) if row else None
+        # Leave fallback to CombinedParentSelector, which enforces the island.
+        return None
 
 
 class BestOfNSamplingStrategy(ParentSamplingStrategy):
@@ -761,7 +769,7 @@ class CombinedParentSelector:
                 f"No correct programs found (island {island_idx}). Entering FIX mode."
             )
             incorrect_prog = self.get_incorrect_program_for_fix(island_idx)
-            if incorrect_prog:
+            if _eligible_parent(self.cursor, incorrect_prog, island_idx, correct=False):
                 return (incorrect_prog, True)
             else:
                 raise ValueError("Database empty - no programs to sample or fix.")
@@ -828,36 +836,29 @@ class CombinedParentSelector:
 
         parent = strategy.sample_parent()
 
-        # Fallback to best program if sampling failed
-        if not parent:
-            # Try best program first
-            if self.best_program_id:
-                parent = self.get_program(self.best_program_id)
-                if (
-                    parent
-                    and parent.correct
-                    and (island_idx is None or parent.island_idx == island_idx)
-                ):
-                    return parent
+        # Normal evolution must never receive an incorrect or foreign parent.
+        if _eligible_parent(self.cursor, parent, island_idx):
+            return parent
 
-            # Final fallback: random correct program
-            if island_idx is not None:
-                self.cursor.execute(
-                    """SELECT id FROM programs 
-                       WHERE correct = 1 AND island_idx = ?
-                       ORDER BY RANDOM() LIMIT 1""",
-                    (island_idx,),
-                )
-            else:
-                self.cursor.execute(
-                    """SELECT id FROM programs 
-                       ORDER BY RANDOM() LIMIT 1"""
-                )
-            row = self.cursor.fetchone()
-            if row:
-                parent = self.get_program(row["id"])
+        if self.best_program_id:
+            parent = self.get_program(self.best_program_id)
+            if _eligible_parent(self.cursor, parent, island_idx):
+                return parent
 
-            if not parent:
-                raise ValueError("Database empty or parent sampling failed.")
-
+        # Deterministic last-resort recovery, not an unrestricted random row.
+        if island_idx is None:
+            self.cursor.execute(
+                "SELECT id FROM programs WHERE correct = 1 "
+                "ORDER BY combined_score DESC, id ASC LIMIT 1"
+            )
+        else:
+            self.cursor.execute(
+                "SELECT id FROM programs WHERE correct = 1 AND island_idx = ? "
+                "ORDER BY combined_score DESC, id ASC LIMIT 1",
+                (island_idx,),
+            )
+        row = self.cursor.fetchone()
+        parent = self.get_program(row["id"]) if row else None
+        if not _eligible_parent(self.cursor, parent, island_idx):
+            raise ValueError("Database empty or parent sampling failed.")
         return parent
