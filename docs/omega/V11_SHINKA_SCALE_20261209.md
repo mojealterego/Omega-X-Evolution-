@@ -47,7 +47,7 @@ python -m pytest -q -o addopts='' \\
 python -m compileall -q omega_x_evolution shinka tests
 ```
 
-Final selected v11 suite after ProgramDatabase, context and async source-replay integration: **570 passed, 1 warning, 1.01 s**; compileall completed successfully. The suite includes checkout recovery, Shinka parent integrity, 500 seeded adversarial schedules, scale/race, expected-ID substitution, six ProgramDatabase SQLite-contract cases, eight exact-source ProgramDatabase method-replay cases and nine context/async source-replay cases. The only warning is the expected duplicate ZIP-entry warning in the negative archive-tampering test; the test itself passed.
+Final selected v11 suite after ProgramDatabase caller, context, async and row-decoder source-replay integration: **572 passed, 1 warning, 0.99 s**; compileall completed successfully. The suite includes checkout recovery, Shinka parent integrity, 500 seeded adversarial schedules, scale/race, expected-ID substitution, six ProgramDatabase SQLite-contract cases, eight exact-source ProgramDatabase method-replay cases, nine context/async source-replay cases and two exact `_program_from_row` replay cases. The only warning is the expected duplicate ZIP-entry warning in the negative archive-tampering test; the test itself passed.
 
 This execution occurred in the available partial local test workspace, not a byte-identical complete checkout of current `main`. The final paired A/B and index measurements were re-run after expected-ID hardening (production module commit `08fcf35b5ef6ee8ae549dabb6a071dc260cc0214`); the retained JSON reflects this final code state.
 
@@ -146,11 +146,13 @@ Production fix in `shinka/database/inspirations.py`:
 
 Current production source on main: blob `169c18e3d8daf34067e3292cc39b406bd15ddff7` (16,564 bytes). The async wrapper source remains blob `b0092566d390e9ffdcfb29e64c6c6ee36f2b858c`.
 
-A direct-import test file was committed for execution on a complete checkout: `tests/test_v11_shinka_context_async.py`, blob `dc57cc9cde76e63fb0eb80829828915dff4f8461`, nine cases. It covers context uniqueness, island separation, controlled global fallback, read-only worker cleanup, async error propagation, callback substitution, forged identity/rank metadata and malformed JSON. These direct package imports were **not** executed in the current partial local checkout.
+A direct-import test file was committed for execution on a complete checkout: `tests/test_v11_shinka_context_async.py`, blob `2ecc9334999bce4a6257c6895ff570f65c00f59a`, eleven cases. It covers context uniqueness, island separation, controlled global fallback, read-only worker cleanup, async error propagation, callback substitution, forged identity/rank metadata, malformed JSON, and the production ProgramDatabase row decoder. These direct package imports were **not** executed in the current partial local checkout.
 
 Instead, nine source-derived local replay tests compile and run the retrieved selector/async method logic against in-memory SQLite and a deterministic read-only ProgramDatabase adapter. Harness file Git blob `225d8b870819cd30a84db4135725c463f6eb409b`, SHA-256 `e301ea47480e90eaa905f66e104061118f84a4c73bbd3e1e56d0a2b00878832e`. This is a local engineering source replay, not an actual import or full lifecycle run of the production modules.
 
 Machine-readable evidence: [`context-async.json`](evidence/v11-shinka-scale-20261209/context-async.json). The combined 570-test local run and compileall result are recorded there with their explicit limitations.
+
+The production `ProgramDatabase._program_from_row` body was also replayed from `shinka/database/dbase.py` lines 1021–1142 (source-file blob `a9fa19dbdb439a913dc7fd9f36918185084e0295`, method Git blob `ba957ebfbdbdeb1918c473240a0ae7d9f9d62314`). Two local tests use a SQLite Row, the exact source method body and a minimal Program dataclass adapter implementing the source `Program.from_dict` normalization contract. The harness is `tests/test_v11_shinka_programdb_decoder_source_replay.py`, blob `4bf9e0cbe266d5aeb71b76e1e01a177b5520a491`, SHA-256 `8f33df551de910947f721cbc3dfdf589f0f5e7ba804aa5e63db7aec37adaeb73`; result **2 passed**. It confirms the decoder returns JSON metrics in dictionary form and that malformed persisted metrics are rejected by the new SQLite-bound inspiration guard. It does not import the full ProgramDatabase class.
 ## Security and correctness boundaries
 
 - Normal evolution still requires a currently correct parent in the requested island.
