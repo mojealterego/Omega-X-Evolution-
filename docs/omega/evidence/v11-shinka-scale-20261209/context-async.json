@@ -3,7 +3,7 @@
   "timestamp": "2026-12-09",
   "repository": "mojealterego/Omega-X-Evolution-",
   "branch": "main",
-  "main_head": "fa3c64b8d7c0f3ad3280db4591d9a062c8d551e2",
+  "main_head_before_this_evidence_update": "1123c27cea52adae21bc293b0409c187c875f7e5",
   "production_sources": {
     "shinka/database/inspirations.py": {
       "git_blob": "169c18e3d8daf34067e3292cc39b406bd15ddff7",
@@ -12,20 +12,25 @@
     "shinka/database/async_dbase.py": {
       "git_blob": "b0092566d390e9ffdcfb29e64c6c6ee36f2b858c",
       "bytes": 51809
+    },
+    "shinka/database/dbase.py": {
+      "git_blob": "a9fa19dbdb439a913dc7fd9f36918185084e0295",
+      "bytes": 123072
     }
   },
   "committed_integration_test": {
     "path": "tests/test_v11_shinka_context_async.py",
-    "git_blob": "dc57cc9cde76e63fb0eb80829828915dff4f8461",
-    "bytes": 13587,
-    "test_cases": 9,
+    "git_blob": "2ecc9334999bce4a6257c6895ff570f65c00f59a",
+    "bytes": 17100,
+    "test_cases": 11,
     "coverage": [
       "CombinedContextSelector excludes parent, duplicate, incorrect and foreign-island records.",
       "Global inspiration fallback remains disabled under island separation and is available when separation is disabled.",
       "AsyncProgramDatabase.sample_async and sample_with_fix_mode_async return worker results, preserve argument forwarding, propagate exceptions and close read-only ProgramDatabase handles.",
       "Archive and best-program callbacks cannot substitute a different object or alter identity/rank metadata.",
       "Top-K row mapping cannot substitute a different record, forge island identity or forge combined_score.",
-      "Malformed public_metrics JSON is rejected without terminating the selector."
+      "Malformed public_metrics JSON is rejected without terminating the selector.",
+      "The production ProgramDatabase._program_from_row method maps correct public_metrics, score and generation fields from SQLite; malformed metrics are fail-closed by the context guard."
     ],
     "execution_state": "Committed for direct execution on complete checkout. Not executed by local imports because the complete production package checkout is unavailable."
   },
@@ -39,8 +44,22 @@
     "execution": "Runs source-derived ArchiveInspirationSelector, TopKInspirationSelector and async sample method bodies against in-memory SQLite and a deterministic read-only ProgramDatabase adapter. Covers identity, island, correctness, generation, score, public_metrics and malformed-JSON cases.",
     "limitations": "Source-derived replay, not an import of the current production package modules. The async adapter's ProgramDatabase constructor/lifecycle is mocked."
   },
+  "programdatabase_row_decoder_source_replay": {
+    "method": "ProgramDatabase._program_from_row",
+    "source": "shinka/database/dbase.py",
+    "source_file_blob": "a9fa19dbdb439a913dc7fd9f36918185084e0295",
+    "source_lines": "1021-1142",
+    "method_git_blob": "ba957ebfbdbdeb1918c473240a0ae7d9f9d62314",
+    "local_harness": "tests/test_v11_shinka_programdb_decoder_source_replay.py",
+    "local_harness_git_blob": "4bf9e0cbe266d5aeb71b76e1e01a177b5520a491",
+    "local_harness_sha256": "8f33df551de910947f721cbc3dfdf589f0f5e7ba804aa5e63db7aec37adaeb73",
+    "local_harness_bytes": 11240,
+    "tests": 2,
+    "result": "2 passed",
+    "boundary": "Exact ProgramDatabase._program_from_row body was replayed against SQLite with a local Program dataclass adapter implementing the source Program.from_dict field-normalization contract."
+  },
   "combined_local_v11_subset": {
-    "command": "python -m pytest -q -o addopts='' tests/test_v11_checkout.py tests/test_v11_shinka_parent_integrity.py tests/test_v11_shinka_adversarial_sim.py tests/test_v11_shinka_parent_scale.py tests/test_v11_shinka_expected_identity.py tests/test_v11_shinka_programdb_contract.py tests/test_v11_shinka_programdb_exact_source.py tests/test_v11_shinka_context_async_source_replay.py",
+    "command": "python -m pytest -q -o addopts='' tests/test_v11_checkout.py tests/test_v11_shinka_parent_integrity.py tests/test_v11_shinka_adversarial_sim.py tests/test_v11_shinka_parent_scale.py tests/test_v11_shinka_expected_identity.py tests/test_v11_shinka_programdb_contract.py tests/test_v11_shinka_programdb_exact_source.py tests/test_v11_shinka_context_async_source_replay.py tests/test_v11_shinka_programdb_decoder_source_replay.py",
     "breakdown": {
       "checkout_recovery": 15,
       "parent_integrity": 18,
@@ -49,7 +68,8 @@
       "expected_id": 6,
       "programdb_contract": 6,
       "programdb_exact_source_replay": 8,
-      "context_async_source_replay": 9
+      "context_async_source_replay": 9,
+      "programdb_row_decoder_source_replay": 2
     },
     "environment": {
       "python": "CPython 3.13.5",
@@ -58,17 +78,18 @@
       "sqlite": "3.46.1",
       "platform": "Linux x86_64"
     },
-    "passed": 570,
+    "passed": 572,
     "failed": 0,
     "warnings": 1,
     "warning_detail": "Expected duplicate ZIP-entry warning in archive tampering negative test; the test itself passed.",
-    "duration_seconds": 1.01,
+    "duration_seconds": 0.99,
     "compileall": "PASS"
   },
   "limitations": [
     "The committed test_v11_shinka_context_async.py imports current production classes but remains unexecuted locally until a complete checkout is available.",
-    "The nine local source-replay tests are based on retrieved main-branch source and use an in-memory SQLite fixture.",
+    "The local context/async source-replay tests are based on retrieved main-branch source and use an in-memory SQLite fixture.",
     "The async wrapper source is tested with a deterministic read-only ProgramDatabase adapter; full database construction, connection pooling and concurrent writes remain untested.",
+    "The ProgramDatabase._program_from_row method body is replayed verbatim, but Program.from_dict is represented by a local dataclass adapter implementing the source normalization logic.",
     "AsyncRunner and the full proposal/evaluation pipeline remain unexecuted.",
     "The complete repository checkout and full repository regression remain unexecuted."
   ],
