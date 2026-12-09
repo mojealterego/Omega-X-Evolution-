@@ -6,6 +6,19 @@ from typing import Optional, Callable, Any, List, Set, Literal
 logger = logging.getLogger(__name__)
 
 
+def _eligible_inspiration(program: Any, expected_id: str, row: sqlite3.Row,
+                          island_idx: Optional[int] = None) -> bool:
+    """Bind a loaded inspiration object to its authoritative SQLite row."""
+    return (
+        program is not None
+        and program.id == expected_id
+        and bool(program.correct)
+        and bool(row["correct"])
+        and program.island_idx == row["island_idx"]
+        and (island_idx is None or row["island_idx"] == island_idx)
+    )
+
+
 class ContextSelectorStrategy(ABC):
     """Abstract base class for context selection strategies."""
 
@@ -56,10 +69,16 @@ class ArchiveInspirationSelector(ContextSelectorStrategy):
 
         # 1. Best program (only if correct)
         if self.best_program_id and self.best_program_id not in insp_ids:
+            self.cursor.execute(
+                "SELECT id, correct, island_idx FROM programs WHERE id = ?",
+                (self.best_program_id,),
+            )
+            best_row = self.cursor.fetchone()
             prog = self.get_program(self.best_program_id)
-            if prog and prog.correct:
+            if best_row and _eligible_inspiration(prog, self.best_program_id, best_row):
                 if enforce_separation:
-                    if prog.island_idx == parent_island_idx:
+                    if (parent_island_idx is not None
+                            and best_row["island_idx"] == parent_island_idx):
                         inspirations.append(prog)
                         insp_ids.add(prog.id)
                 else:
@@ -71,7 +90,7 @@ class ArchiveInspirationSelector(ContextSelectorStrategy):
         if num_elites > 0 and len(inspirations) < n and parent_island_idx is not None:
             self.cursor.execute(
                 """
-                SELECT p.id FROM programs p
+                SELECT p.id, p.correct, p.island_idx FROM programs p
                 JOIN archive a ON p.id = a.program_id
                 WHERE p.island_idx = ? AND p.correct = 1
                 ORDER BY p.combined_score DESC
@@ -83,7 +102,8 @@ class ArchiveInspirationSelector(ContextSelectorStrategy):
                 if len(inspirations) >= n:
                     break
                 prog = self.get_program(row["id"])
-                if prog and prog.id not in insp_ids:
+                if (_eligible_inspiration(prog, row["id"], row, parent_island_idx)
+                        and prog.id not in insp_ids):
                     inspirations.append(prog)
                     insp_ids.add(prog.id)
 
@@ -93,7 +113,7 @@ class ArchiveInspirationSelector(ContextSelectorStrategy):
             if needed > 0:
                 placeholders_rand = ",".join("?" * len(insp_ids))
                 sql_rand = f"""
-                    SELECT p.id FROM programs p
+                    SELECT p.id, p.correct, p.island_idx FROM programs p
                     JOIN archive a ON p.id = a.program_id
                     WHERE p.island_idx = ? AND p.correct = 1
                     AND p.id NOT IN ({placeholders_rand})
@@ -104,7 +124,7 @@ class ArchiveInspirationSelector(ContextSelectorStrategy):
                 self.cursor.execute(sql_rand, params_rand)
                 for row in self.cursor.fetchall():
                     prog = self.get_program(row["id"])
-                    if prog:  # id is already not in insp_ids from query
+                    if _eligible_inspiration(prog, row["id"], row, parent_island_idx):
                         inspirations.append(prog)
                         # Record it so the global fallback below cannot pick it again
                         insp_ids.add(prog.id)
@@ -115,7 +135,7 @@ class ArchiveInspirationSelector(ContextSelectorStrategy):
             needed = n - len(inspirations)
             if needed > 0:
                 placeholders_rand = ",".join("?" * len(insp_ids))
-                sql_rand = f"""SELECT p.id FROM programs p
+                sql_rand = f"""SELECT p.id, p.correct, p.island_idx FROM programs p
                                  JOIN archive a ON p.id = a.program_id
                                  WHERE p.correct = 1
                                  AND p.id NOT IN ({placeholders_rand})
@@ -125,7 +145,7 @@ class ArchiveInspirationSelector(ContextSelectorStrategy):
                 self.cursor.execute(sql_rand, params_rand)
                 for row in self.cursor.fetchall():
                     prog = self.get_program(row["id"])
-                    if prog:
+                    if _eligible_inspiration(prog, row["id"], row):
                         inspirations.append(prog)
                         insp_ids.add(prog.id)
 
@@ -208,10 +228,13 @@ class TopKInspirationSelector(ContextSelectorStrategy):
             )
             return []
 
-        archive_programs = [
-            self.program_from_row(row) for row in archive_rows if self.program_from_row
-        ]
-        archive_programs = [p for p in archive_programs if p]
+        archive_programs = []
+        for row in archive_rows:
+            if self.program_from_row:
+                program = self.program_from_row(row)
+                expected_island = parent_island_idx if enforce_separation else None
+                if _eligible_inspiration(program, row["id"], row, expected_island):
+                    archive_programs.append(program)
 
         if not archive_programs:
             return []
