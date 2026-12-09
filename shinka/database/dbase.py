@@ -463,8 +463,6 @@ class ProgramDatabase:
             "programs(children_count)",
             "CREATE INDEX IF NOT EXISTS idx_programs_island_idx ON "
             "programs(island_idx)",
-            "CREATE INDEX IF NOT EXISTS idx_programs_system_prompt_id ON "
-            "programs(system_prompt_id)",
         ]
         for cmd in idx_cmds:
             self.cursor.execute(cmd)
@@ -525,8 +523,16 @@ class ProgramDatabase:
 
         self.conn.commit()
 
-        # Run any necessary migrations
+        # Run migrations before creating indexes on columns that may not exist
+        # in older databases. In particular, system_prompt_id is introduced by
+        # migration 2, so indexing it before migrations prevents legacy DBs from
+        # ever reaching the migration code.
         self._run_migrations()
+        self.cursor.execute(
+            "CREATE INDEX IF NOT EXISTS idx_programs_system_prompt_id "
+            "ON programs(system_prompt_id)"
+        )
+        self.conn.commit()
 
         logger.debug("Database tables and indices ensured to exist.")
 
