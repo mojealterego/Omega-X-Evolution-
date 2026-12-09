@@ -1,6 +1,8 @@
 """Regression coverage for Shinka ProgramDatabase startup and SQLite lifecycle."""
 
 import sqlite3
+import subprocess
+import sys
 
 import pytest
 
@@ -26,6 +28,44 @@ def _program(program_id, *, generation=0, parent_id=None):
         complexity=1.0,
         embedding=[],
     )
+
+
+def _leave_uncheckpointed_wal(path):
+    script = """
+import os
+import sqlite3
+import sys
+
+connection = sqlite3.connect(sys.argv[1])
+connection.execute("PRAGMA journal_mode=WAL")
+connection.execute("PRAGMA wal_autocheckpoint=0")
+connection.execute(
+    "CREATE TABLE durable_entries (id TEXT PRIMARY KEY, payload TEXT NOT NULL)"
+)
+connection.execute(
+    "INSERT INTO durable_entries VALUES ('committed', 'payload')"
+)
+connection.commit()
+os._exit(0)
+"""
+    completed = subprocess.run(
+        [sys.executable, "-c", script, str(path)],
+        capture_output=True,
+        text=True,
+        timeout=15,
+        check=False,
+    )
+    assert completed.returncode == 0, completed.stderr
+
+    wal_path = Path(f"{path}-wal")
+    shm_path = Path(f"{path}-shm")
+    assert wal_path.is_file() and wal_path.stat().st_size > 0
+    assert shm_path.is_file() and shm_path.stat().st_size > 0
+
+    # Simulate an interrupted/corrupt main-file write while preserving the
+    # uncheckpointed WAL and SHM sidecars for a fail-closed startup check.
+    path.write_bytes(b"")
+    return wal_path, shm_path, wal_path.read_bytes(), shm_path.read_bytes()
 
 
 def _create_legacy_schema_without_prompt_columns(path):
@@ -203,3 +243,30 @@ def test_async_program_database_sample_uses_persistent_readonly_worker(tmp_path)
         assert top_k_inspirations == []
     finally:
         sync_db.close()
+
+
+def test_program_database_preserves_wal_sidecars_on_ambiguous_startup(tmp_path):
+    db_path = tmp_path / "damaged-programs.sqlite"
+    wal_path, shm_path, wal_bytes, shm_bytes = _leave_uncheckpointed_wal(db_path)
+
+    with pytest.raises(sqlite3.DatabaseError, match="refusing to delete recovery data"):
+        _open_database(db_path)
+
+    assert db_path.stat().st_size == 0
+    assert wal_path.read_bytes() == wal_bytes
+    assert shm_path.read_bytes() == shm_bytes
+
+
+def test_system_prompt_database_preserves_wal_sidecars_on_ambiguous_startup(tmp_path):
+    from shinka.database.prompt_dbase import SystemPromptConfig, SystemPromptDatabase
+
+    db_path = tmp_path / "damaged-prompts.sqlite"
+    wal_path, shm_path, wal_bytes, shm_bytes = _leave_uncheckpointed_wal(db_path)
+
+    config = SystemPromptConfig(db_path=str(db_path))
+    with pytest.raises(sqlite3.DatabaseError, match="refusing to delete recovery data"):
+        SystemPromptDatabase(config=config, read_only=False)
+
+    assert db_path.stat().st_size == 0
+    assert wal_path.read_bytes() == wal_bytes
+    assert shm_path.read_bytes() == shm_bytes
