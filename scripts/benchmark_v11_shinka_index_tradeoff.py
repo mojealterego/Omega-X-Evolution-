@@ -1,4 +1,4 @@
-"""Measure Shinka parent-index read gains vs file-backed write/storage cost.
+"""Measure Shinka parent-index read gains against file-backed write/storage cost.
 
 Fixture: four islands, 90% correct and 50% archived within each island. The
 optional covering index is (island_idx, correct, combined_score DESC, id).
@@ -24,10 +24,10 @@ from shinka.database.parents import CombinedParentSelector
 
 def percentile(values: list[float], q: float) -> float:
     values = sorted(values)
-    position = (len(values) - 1) * q
-    lo = int(position)
+    pos = (len(values) - 1) * q
+    lo = int(pos)
     hi = min(lo + 1, len(values) - 1)
-    return values[lo] + (values[hi] - values[lo]) * (position - lo)
+    return values[lo] + (values[hi] - values[lo]) * (pos - lo)
 
 
 def ddl(conn: sqlite3.Connection) -> None:
