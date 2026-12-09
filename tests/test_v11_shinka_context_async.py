@@ -372,7 +372,8 @@ def _program_row_db():
             embedding_pca_3d TEXT, embedding_cluster_id INTEGER, correct INTEGER,
             children_count INTEGER, metadata TEXT, migration_history TEXT,
             island_idx INTEGER, system_prompt_id TEXT
-        )
+        );
+        CREATE TABLE archive(program_id TEXT PRIMARY KEY);
     """)
     return conn
 
@@ -387,6 +388,7 @@ def _insert_program_row(conn, pid, *, metrics, score, island=0):
         "INSERT INTO programs VALUES (" + ",".join("?" for _ in values) + ")",
         values,
     )
+    conn.execute("INSERT INTO archive VALUES (?)", (pid,))
 
 
 def test_actual_programdatabase_row_decoder_preserves_authoritative_rank_fields():
