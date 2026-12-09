@@ -1,0 +1,62 @@
+{
+  "schema": "omega-v11-shinka-context-async-evidence-v1",
+  "timestamp": "2026-12-09",
+  "repository": "mojealterego/Omega-X-Evolution-",
+  "branch": "main",
+  "production_sources": {
+    "shinka/database/inspirations.py": {
+      "git_blob": "f0aa2e45fc29cff3aca7a2d5a4876d278370e0a1",
+      "bytes": 14584
+    },
+    "shinka/database/async_dbase.py": {
+      "git_blob": "b0092566d390e9ffdcfb29e64c6c6ee36f2b858c",
+      "bytes": 51809
+    }
+  },
+  "committed_integration_test": {
+    "path": "tests/test_v11_shinka_context_async.py",
+    "git_blob": "adf373bc6447fd369a42ecb1c2d1c1e16f40d0b6",
+    "bytes": 7119,
+    "cases": [
+      "CombinedContextSelector prevents parent/self/duplicate/incorrect/foreign-island inspiration selection under island separation",
+      "global inspiration fallback remains disabled when island separation is enabled",
+      "global fallback is available only when separation is disabled",
+      "AsyncProgramDatabase.sample_async and sample_with_fix_mode_async propagate the returned values, run in worker executor and close read-only ProgramDatabase handles",
+      "async sampling propagates worker errors and still closes the read-only handle"
+    ],
+    "execution_state": "committed for execution on complete checkout; not executed in this partial local checkout because the full shinka/database modules are not present"
+  },
+  "local_source_slice_harness": {
+    "path": "tests/test_v11_shinka_context_async.py",
+    "git_blob": "dadc0b5e8d53fbe923271f8f3c09a33e95119f45",
+    "sha256": "999159bae7bb47c2268b62b0a70e1190b44008df45631613d03f1a3db997ec13",
+    "test_count": 5,
+    "result": "5 passed",
+    "warnings": "0 after setting an explicit import spec",
+    "execution": "Runs retrieved context selector source logic and sample_async/sample_with_fix_mode_async method bodies against in-memory SQLite and a deterministic read-only ProgramDatabase adapter. Adapter is not the full ProgramDatabase constructor/lifecycle."
+  },
+  "combined_local_v11_subset": {
+    "command": "python -m pytest -q -o addopts='' tests/test_v11_checkout.py tests/test_v11_shinka_parent_integrity.py tests/test_v11_shinka_adversarial_sim.py tests/test_v11_shinka_parent_scale.py tests/test_v11_shinka_expected_identity.py tests/test_v11_shinka_programdb_contract.py tests/test_v11_shinka_programdb_exact_source.py tests/test_v11_shinka_context_async.py",
+    "environment": {
+      "python": "CPython 3.13.5",
+      "pytest": "9.0.2",
+      "numpy": "2.3.5",
+      "sqlite": "3.46.1",
+      "platform": "Linux x86_64"
+    },
+    "passed": 566,
+    "failed": 0,
+    "warnings": 1,
+    "warning_detail": "Expected duplicate ZIP-entry warning in archive tampering negative test; test itself passed.",
+    "duration_seconds": 0.99,
+    "compileall": "PASS"
+  },
+  "limitations": [
+    "The five local tests execute source-derived context and async method bodies with controlled SQLite and worker adapters.",
+    "The committed integration test imports production CombinedContextSelector and AsyncProgramDatabase directly; it still needs execution on the complete checkout.",
+    "The async worker adapter uses a fake read-only ProgramDatabase; it does not exercise ProgramDatabase construction, schema initialization, connection pooling or concurrent writes.",
+    "AsyncRunner and the full proposal/evaluation pipeline remain unexecuted.",
+    "The complete repository checkout and full repository regression remain unexecuted."
+  ],
+  "acceptance": "IN_PROGRESS"
+}
