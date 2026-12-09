@@ -35,13 +35,18 @@
   },
   "local_source_slice_harness": {
     "path": "tests/test_v11_shinka_context_async_source_replay.py",
-    "git_blob": "225d8b870819cd30a84db4135725c463f6eb409b",
-    "sha256": "e301ea47480e90eaa905f66e104061118f84a4c73bbd3e1e56d0a2b00878832e",
-    "bytes": 33981,
+    "git_blob": "1aaf6be33fc8adb42ca03720b63470df86beeafe",
+    "sha256": "fd4f99eebe57549ac0bd1ee694860f1344ee6941af7f1fd75f3cf05e48f0f8c9",
+    "bytes": 34092,
     "test_count": 9,
     "result": "9 passed, 0 warnings",
-    "execution": "Runs source-derived ArchiveInspirationSelector, TopKInspirationSelector and async sample method bodies against in-memory SQLite and a deterministic read-only ProgramDatabase adapter. Covers identity, island, correctness, generation, score, public_metrics and malformed-JSON cases.",
-    "limitations": "Source-derived replay, not an import of the current production package modules. The async adapter's ProgramDatabase constructor/lifecycle is mocked."
+    "source_pins": {
+      "context_module_blob": "169c18e3d8daf34067e3292cc39b406bd15ddff7",
+      "async_module_blob": "b0092566d390e9ffdcfb29e64c6c6ee36f2b858c",
+      "async_sample_method_slice_blob": "b17afb6fbe742e3a19ecdc51df102280ac12f103"
+    },
+    "execution": "Runs source-derived ArchiveInspirationSelector and TopKInspirationSelector logic plus source-derived sample_async/sample_with_fix_mode_async bodies against in-memory SQLite and a deterministic read-only ProgramDatabase adapter.",
+    "limitations": "The local context selector code is reconstructed from the inspected current-main source and is not a byte-identical copy of the production module; the async method bodies are also source-derived replay, not an exact-byte module copy. The ProgramDatabase constructor/lifecycle is mocked. Direct-import tests are committed separately."
   },
   "programdatabase_row_decoder_source_replay": {
     "method": "ProgramDatabase._program_from_row",
@@ -81,12 +86,12 @@
     "failed": 0,
     "warnings": 1,
     "warning_detail": "Expected duplicate ZIP-entry warning in archive tampering negative test; the test itself passed.",
-    "duration_seconds": 0.99,
+    "duration_seconds": 1.04,
     "compileall": "PASS"
   },
   "limitations": [
     "The committed test_v11_shinka_context_async.py imports current production classes but remains unexecuted locally until a complete checkout is available.",
-    "The nine local context/async source-replay tests are based on retrieved main-branch source and use an in-memory SQLite fixture.",
+    "The nine local context/async source-replay tests are source-derived and reconstructed; they are not byte-identical production-module imports.",
     "The async wrapper source is tested with a deterministic read-only ProgramDatabase adapter; full database construction, connection pooling and concurrent writes remain untested.",
     "The ProgramDatabase._program_from_row method body is replayed verbatim, but Program.from_dict is represented by a local dataclass adapter implementing the source normalization logic.",
     "AsyncRunner and the full proposal/evaluation pipeline remain unexecuted.",
