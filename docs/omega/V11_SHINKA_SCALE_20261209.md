@@ -43,7 +43,9 @@ python -m compileall -q omega_x_evolution shinka tests
 
 Result after expected-ID hardening: **547 passed, 1 warning, 0.99 s**; compileall completed successfully. The extra six tests exercise same-island object substitution for all five strategies plus fix mode. The warning is the expected duplicate ZIP-entry warning in the negative archive-tampering test; the test itself passed.
 
-This execution occurred in the available partial local test workspace, not a byte-identical complete checkout of current `main`. The committed adversarial, scale and expected-identity test files were checked against their remote Git blobs. The helper and all six production blocks exercised by the tests (power-law, weighted, beam, best-of-N, sequential and CombinedParentSelector) were each matched by their Git blob hashes. The changed production class blocks were separately matched by Git blob hash. No claim is made that the entire 273+ test-file repository regression ran.
+This execution occurred in the available partial local test workspace, not a byte-identical complete checkout of current `main`. The final paired A/B and index measurements were re-run after expected-ID hardening (production module commit `08fcf35b5ef6ee8ae549dabb6a071dc260cc0214`); the retained JSON reflects this final code state.
+
+The committed adversarial, scale and expected-identity test files were checked against their remote Git blobs. The helper and all six production blocks exercised by the tests (power-law, weighted, beam, best-of-N, sequential and CombinedParentSelector) were each matched by their Git blob hashes. The changed production class blocks were separately matched by Git blob hash. No claim is made that the entire 273+ test-file repository regression ran.
 
 ## Paired A/B SQLite scale benchmark
 
@@ -53,17 +55,17 @@ Workload: in-memory SQLite, four islands, exactly 90% correct and 50% archived w
 
 | Total programs | Correct in island 0 | Correct archived in island 0 | Samples | Old p50 / p95 / p99 ms | New p50 / p95 / p99 ms | Mean reduction |
 |---:|---:|---:|---:|---:|---:|---:|
-| 1,000 | 225 | 117 | 30 | 0.879 / 1.000 / 1.065 | 0.238 / 0.270 / 0.274 | 72.7% |
-| 10,000 | 2,250 | 1,125 | 30 | 8.442 / 9.533 / 15.248 | 2.134 / 2.370 / 2.530 | 75.5% |
-| 50,000 | 11,250 | 5,625 | 30 | 46.153 / 72.816 / 101.541 | 12.457 / 16.317 / 24.541 | 73.5% |
-| 100,000 | 22,500 | 11,250 | 15 | 105.055 / 145.198 / 169.068 | 28.868 / 35.119 / 38.511 | 73.0% |
+| 1,000 | 225 | 117 | 30 | 0.893 / 1.136 / 1.183 | 0.240 / 0.329 / 0.381 | 72.8% |
+| 10,000 | 2,250 | 1,125 | 30 | 8.423 / 9.150 / 9.661 | 2.125 / 2.520 / 2.577 | 74.4% |
+| 50,000 | 11,250 | 5,625 | 30 | 46.488 / 72.989 / 101.891 | 12.617 / 14.681 / 17.399 | 74.1% |
+| 100,000 | 22,500 | 11,250 | 15 | 98.175 / 116.265 / 133.768 | 27.091 / 28.235 / 28.623 | 73.1% |
 
 | Total programs | Old mean ms | New mean ms | Old Python peak KiB | New Python peak KiB | Memory reduction |
 |---:|---:|---:|---:|---:|---:|
-| 1,000 | 0.897 | 0.245 | 102.0 | 22.4 | 78.0% |
-| 10,000 | 8.848 | 2.171 | 952.7 | 225.8 | 76.3% |
-| 50,000 | 49.620 | 13.169 | 4,873.1 | 1,387.1 | 71.5% |
-| 100,000 | 111.138 | 30.051 | 9,825.4 | 2,917.6 | 70.3% |
+| 1,000 | 0.939 | 0.255 | 102.0 | 22.4 | 78.0% |
+| 10,000 | 8.549 | 2.188 | 952.7 | 225.8 | 76.3% |
+| 50,000 | 50.263 | 13.009 | 4,873.1 | 1,387.1 | 71.5% |
+| 100,000 | 101.013 | 27.143 | 9,825.4 | 2,917.6 | 70.3% |
 
 The changed `PowerLawSamplingStrategy` block in this local comparison was separately checked to have the same Git blob as the committed production block (`359ea7173e681a5521a1cf4cb71989e6ea9a752a`). The **whole** local production module and the **whole** current repository checkout were not byte-identically recovered. The old arm is a test harness implementing the previous algorithm, not a second checked-out historical repository. SQLite C allocations and process RSS are not included. These are engineering microbenchmark results, not production throughput or fleet-wide performance claims.
 
@@ -73,21 +75,21 @@ A separate reproducible experiment compares the existing `idx_programs_island_id
 
 | Programs | p50 without index ms | p50 with index ms | Read p50 gain |
 |---:|---:|---:|---:|
-| 1,000 | 0.238 | 0.221 | 7.1% |
-| 10,000 | 2.073 | 1.786 | 13.8% |
-| 50,000 | 11.456 | 9.906 | 13.5% |
-| 100,000 | 25.900 | 20.021 | 22.7% |
+| 1,000 | 0.238 | 0.199 | 16.4% |
+| 10,000 | 2.070 | 1.838 | 11.2% |
+| 50,000 | 11.540 | 9.587 | 16.9% |
+| 100,000 | 25.463 | 20.339 | 20.1% |
 
-The 100,000-row p99 was 88.840 ms without the index and 59.086 ms with it; one high-tail observation remains visible in the testbed and is not hidden by reporting only the median.
+The 100,000-row p99 was 68.440 ms without the index and 56.883 ms with it; high-tail variability remains visible in this testbed and is not hidden by reporting only the median.
 
 File-backed inserts were measured across three trials, with `journal_mode=DELETE`, `synchronous=FULL`, and one explicit transaction:
 
 | Programs | Median insert without / with index ms | DB size without / with index MiB | Insert overhead | Storage overhead |
 |---:|---:|---:|---:|---:|
-| 10,000 | 20.938 / 25.815 | 0.715 / 0.969 | 23.3% | 35.5% |
-| 100,000 | 236.234 / 289.210 | 7.273 / 9.867 | 22.4% | 35.7% |
+| 10,000 | 23.430 / 26.771 | 0.715 / 0.969 | 14.3% | 35.5% |
+| 100,000 | 218.281 / 279.210 | 7.273 / 9.867 | 27.9% | 35.7% |
 
-The compound index was **not added**. Its measured p50 read gain (about 7–23% in these fixtures) did not justify the repeated 22–23% insert cost and 35–36% storage increase. Production `ProgramDatabase` remains on its existing indexes. No schema migration was made.
+The compound index was **not added**. Its measured p50 read gain (about 11–20% in these fixtures) did not justify the repeated 14–28% insert cost and 35–36% storage increase. Production `ProgramDatabase` remains on its existing indexes. No schema migration was made.
 
 ## Expected-ID integrity hardening
 
