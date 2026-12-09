@@ -66,9 +66,10 @@ def stable_sigmoid(x: float) -> float:
         return exp_x / (1.0 + exp_x)
 
 
-def _eligible_parent(cursor, program, island_idx, *, correct=True):
-    """Check both the loaded object and the authoritative SQLite row."""
-    if (program is None or program.correct != correct
+def _eligible_parent(cursor, program, island_idx, *, correct=True, expected_id=None):
+    """Check expected identity, loaded fields and the authoritative SQLite row."""
+    if (program is None or (expected_id is not None and program.id != expected_id)
+            or program.correct != correct
             or (island_idx is not None and program.island_idx != island_idx)):
         return False
     cursor.execute("SELECT correct, island_idx FROM programs WHERE id = ?", (program.id,))
@@ -129,7 +130,7 @@ class PowerLawSamplingStrategy(ParentSamplingStrategy):
                 and program.island_idx == row["island_idx"]
                 and (self.island_idx is None or row["island_idx"] == self.island_idx)
                 and (program.combined_score or 0.0) == (row["combined_score"] or 0.0)
-                and _eligible_parent(self.cursor, program, self.island_idx)
+                and _eligible_parent(self.cursor, program, self.island_idx, expected_id=row["id"])
             ):
                 return program
         return None
@@ -202,7 +203,7 @@ class PowerLawSamplingStrategy(ParentSamplingStrategy):
 
         if self.best_program_id:
             best_program = self.get_program(self.best_program_id)
-            if _eligible_parent(self.cursor, best_program, self.island_idx):
+            if _eligible_parent(self.cursor, best_program, self.island_idx, expected_id=self.best_program_id):
                 return best_program
 
         if self.island_idx is not None:
@@ -219,7 +220,7 @@ class PowerLawSamplingStrategy(ParentSamplingStrategy):
             )
         row = self.cursor.fetchone()
         fallback = self.get_program(row["id"]) if row else None
-        if _eligible_parent(self.cursor, fallback, self.island_idx):
+        if _eligible_parent(self.cursor, fallback, self.island_idx, expected_id=row["id"] if row else None):
             return fallback
         return None
 
@@ -259,7 +260,7 @@ class WeightedSamplingStrategy(ParentSamplingStrategy):
             # Fallback to best program
             if self.best_program_id:
                 best_prog = self.get_program(self.best_program_id)
-                if _eligible_parent(self.cursor, best_prog, self.island_idx):
+                if _eligible_parent(self.cursor, best_prog, self.island_idx, expected_id=self.best_program_id):
                     logger.info(f"Weighted: Using best program {self.best_program_id}")
                     return best_prog
 
@@ -279,7 +280,7 @@ class WeightedSamplingStrategy(ParentSamplingStrategy):
             row = self.cursor.fetchone()
             if row:
                 prog = self.get_program(row["id"])
-                if prog:
+                if _eligible_parent(self.cursor, prog, self.island_idx, expected_id=row["id"]):
                     logger.info(
                         f"Weighted: Fallback to random correct program: {prog.id}"
                     )
@@ -418,7 +419,10 @@ class WeightedSamplingStrategy(ParentSamplingStrategy):
             f"Island: {selected_parent.island_idx})"
         )
 
-        return self.get_program(selected_parent.id)
+        selected = self.get_program(selected_parent.id)
+        if _eligible_parent(self.cursor, selected, self.island_idx, expected_id=selected_parent.id):
+            return selected
+        return None
 
 
 class BeamSearchSamplingStrategy(ParentSamplingStrategy):
@@ -477,7 +481,7 @@ class BeamSearchSamplingStrategy(ParentSamplingStrategy):
         # Use the current beam search parent
         if self.beam_search_parent_id:
             parent = self.get_program(self.beam_search_parent_id)
-            if _eligible_parent(self.cursor, parent, self.island_idx):
+            if _eligible_parent(self.cursor, parent, self.island_idx, expected_id=self.beam_search_parent_id):
                 # Check if we should continue with this parent based on num_beams
                 self.cursor.execute(
                     "SELECT COUNT(*) FROM programs WHERE parent_id = ?",
@@ -510,7 +514,7 @@ class BeamSearchSamplingStrategy(ParentSamplingStrategy):
         # Fallback to best program
         if self.best_program_id:
             parent = self.get_program(self.best_program_id)
-            if _eligible_parent(self.cursor, parent, self.island_idx):
+            if _eligible_parent(self.cursor, parent, self.island_idx, expected_id=self.best_program_id):
                 return parent
 
         # Leave fallback to CombinedParentSelector, which enforces the island.
@@ -540,7 +544,7 @@ class BestOfNSamplingStrategy(ParentSamplingStrategy):
         if row:
             pid = row["id"]
             prog = self.get_program(pid)
-            if prog:
+            if _eligible_parent(self.cursor, prog, self.island_idx, expected_id=pid):
                 logger.info(
                     f"Best-of-N: Selected initial program {pid} "
                     f"(Gen: {prog.generation}, "
@@ -571,7 +575,7 @@ class BestOfNSamplingStrategy(ParentSamplingStrategy):
         if row:
             pid = row["id"]
             prog = self.get_program(pid)
-            if prog:
+            if _eligible_parent(self.cursor, prog, self.island_idx, expected_id=pid):
                 logger.info(
                     f"Best-of-N: Fallback to earliest correct program {pid} "
                     f"(Gen: {prog.generation}, "
@@ -608,7 +612,7 @@ class SequentialSamplingStrategy(ParentSamplingStrategy):
         if row:
             pid = row["id"]
             prog = self.get_program(pid)
-            if prog:
+            if _eligible_parent(self.cursor, prog, self.island_idx, expected_id=pid):
                 logger.info(
                     f"Sequential: Selected most recent correct program "
                     f"{pid} (Gen: {prog.generation}, "
@@ -639,7 +643,7 @@ class SequentialSamplingStrategy(ParentSamplingStrategy):
         if row:
             pid = row["id"]
             prog = self.get_program(pid)
-            if prog:
+            if _eligible_parent(self.cursor, prog, self.island_idx, expected_id=pid):
                 logger.info(
                     f"Sequential: Fallback to most recent program {pid} "
                     f"(Gen: {prog.generation}, "
@@ -719,7 +723,7 @@ class CombinedParentSelector:
             # Randomly sample one incorrect program
             selected_row = rows[np.random.randint(len(rows))]
             prog = self.get_program(selected_row["id"])
-            if prog:
+            if _eligible_parent(self.cursor, prog, island_idx, correct=False, expected_id=selected_row["id"]):
                 logger.info(
                     f"Selected incorrect program for fix: {prog.id} "
                     f"(Gen: {prog.generation}, "
@@ -820,7 +824,7 @@ class CombinedParentSelector:
 
         if self.best_program_id:
             parent = self.get_program(self.best_program_id)
-            if _eligible_parent(self.cursor, parent, island_idx):
+            if _eligible_parent(self.cursor, parent, island_idx, expected_id=self.best_program_id):
                 return parent
 
         # Deterministic last-resort recovery, not an unrestricted random row.
@@ -837,6 +841,6 @@ class CombinedParentSelector:
             )
         row = self.cursor.fetchone()
         parent = self.get_program(row["id"]) if row else None
-        if not _eligible_parent(self.cursor, parent, island_idx):
+        if not _eligible_parent(self.cursor, parent, island_idx, expected_id=row["id"] if row else None):
             raise ValueError("Database empty or parent sampling failed.")
         return parent
