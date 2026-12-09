@@ -45,25 +45,49 @@ Result: **541 passed, 1 warning, 0.92 s**; compileall completed successfully. Th
 
 This execution occurred in the available partial local test workspace, not a byte-identical complete checkout of current `main`. The two newly committed test files match their remote Git blobs exactly, and the changed production class block was separately matched by Git blob hash. No claim is made that the entire 273+ test-file repository regression ran.
 
-## Deterministic SQLite scale measurement
+## Paired A/B SQLite scale benchmark
 
-Workload: in-memory SQLite, one island, all programs correct and archived, seeded NumPy sampler, five warm-up selections, then repeated single selections. Times exclude database construction. p50/p95/p99 are computed from per-selection `perf_counter_ns` observations. Peak memory is Python allocation traced for one separate sample; it does not include SQLite C allocations or process RSS.
+The primary comparison uses the pre-optimization Shinka power-law archive algorithm (load every archived Program through `get_program`, qualify it against SQLite, sort and sample) versus the current batched selector. The A/B harness is committed at [`scripts/benchmark_v11_shinka_parent_selection.py`](../../scripts/benchmark_v11_shinka_parent_selection.py); machine-readable results are retained in [`scale-benchmark.json`](evidence/v11-shinka-scale-20261209/scale-benchmark.json).
 
-| Archive rows | Timed samples | p50 ms | p95 ms | p99 ms | Mean ms | Python peak KiB |
+Workload: in-memory SQLite, four islands, exactly 90% correct and 50% archived within each island, sampling island 0. Each case has five warm-ups. Old and new arms receive the same NumPy seed for every pair; **every timed pair selected the same Program ID**. The timed-sample counts are 30 / 30 / 30 / 15. p50/p95/p99 use per-selection `perf_counter_ns`; Python allocation peak is measured separately for one sample with `tracemalloc`.
+
+| Total programs | Correct in island 0 | Correct archived in island 0 | Samples | Old p50 / p95 / p99 ms | New p50 / p95 / p99 ms | Mean reduction |
 |---:|---:|---:|---:|---:|---:|---:|
-| 100 | 40 | 0.150 | 0.186 | 0.191 | 0.155 | 19.1 |
-| 1,000 | 40 | 1.374 | 2.401 | 2.894 | 1.514 | 199.5 |
-| 5,000 | 30 | 7.372 | 8.077 | 8.152 | 7.437 | 1,212.6 |
-| 10,000 | 30 | 15.080 | 15.868 | 16.128 | 15.166 | 2,567.7 |
+| 1,000 | 225 | 117 | 30 | 0.879 / 1.000 / 1.065 | 0.238 / 0.270 / 0.274 | 72.7% |
+| 10,000 | 2,250 | 1,125 | 30 | 8.442 / 9.533 / 15.248 | 2.134 / 2.370 / 2.530 | 75.5% |
+| 50,000 | 11,250 | 5,625 | 30 | 46.153 / 72.816 / 101.541 | 12.457 / 16.317 / 24.541 | 73.5% |
+| 100,000 | 22,500 | 11,250 | 15 | 105.055 / 145.198 / 169.068 | 28.868 / 35.119 / 38.511 | 73.0% |
 
-An exploratory pre-change run on the prior local working mirror recorded mean per-sample times of 0.796 / 14.197 / 40.797 / 83.300 ms for 100 / 1,000 / 5,000 / 10,000 rows. The comparison is diagnostic rather than a production benchmark: the baseline was a single local run and the complete module mirror was not byte-identical to the remote file. The repeated post-change measurements show the current testbed scale and tail latency, not production throughput.
+| Total programs | Old mean ms | New mean ms | Old Python peak KiB | New Python peak KiB | Memory reduction |
+|---:|---:|---:|---:|---:|---:|
+| 1,000 | 0.897 | 0.245 | 102.0 | 22.4 | 78.0% |
+| 10,000 | 8.848 | 2.171 | 952.7 | 225.8 | 76.3% |
+| 50,000 | 49.620 | 13.169 | 4,873.1 | 1,387.1 | 71.5% |
+| 100,000 | 111.138 | 30.051 | 9,825.4 | 2,917.6 | 70.3% |
 
-The implementation still fetches and sorts the candidate metadata set, so work and memory grow with archive size. It removes per-candidate Program materialization and repeated validation lookups; it does not make selection O(1).
+The changed `PowerLawSamplingStrategy` block in this local comparison was separately checked to have the same Git blob as the committed production block (`359ea7173e681a5521a1cf4cb71989e6ea9a752a`). The **whole** local production module and the **whole** current repository checkout were not byte-identically recovered. The old arm is a test harness implementing the previous algorithm, not a second checked-out historical repository. SQLite C allocations and process RSS are not included. These are engineering microbenchmark results, not production throughput or fleet-wide performance claims.
 
-## Composite-index trade-off
+## Composite-index read/write trade-off
 
-A second experiment evaluated a composite `(island_idx, correct, combined_score DESC, id)` index against the existing `idx_programs_island_idx`. The query planner used the composite index as a covering index. In the complete in-memory selector, p50 improved from 4.554 to 3.876 ms at 10,000 rows (14.9%) and from 23.405 to 19.823 ms at 50,000 rows (15.3%). In a separate file-backed 100,000-row write fixture, creating and maintaining that index increased initial bulk-load time from 230.5 to 270.3 ms (+17.3%) and database size from 6.97 to 9.46 MiB (+35.7%). The index was **not** added: the measured read gain did not justify the default write/storage cost for this release. The selector continues to use the existing schema and indexes.
+A separate reproducible experiment compares the existing `idx_programs_island_idx` with an optional covering index `(island_idx, correct, combined_score DESC, id)`. Script: [`scripts/benchmark_v11_shinka_index_tradeoff.py`](../../scripts/benchmark_v11_shinka_index_tradeoff.py). Both query and write tests use the same four-island, 90%-correct, 50%-archived fixture. The query planner confirms the covering index is used when present.
 
+| Programs | p50 without index ms | p50 with index ms | Read p50 gain |
+|---:|---:|---:|---:|
+| 1,000 | 0.238 | 0.221 | 7.1% |
+| 10,000 | 2.073 | 1.786 | 13.8% |
+| 50,000 | 11.456 | 9.906 | 13.5% |
+| 100,000 | 25.900 | 20.021 | 22.7% |
+
+The 100,000-row p99 was 88.840 ms without the index and 59.086 ms with it; one high-tail observation remains visible in the testbed and is not hidden by reporting only the median.
+
+File-backed inserts were measured across three trials, with `journal_mode=DELETE`, `synchronous=FULL`, and one explicit transaction:
+
+| Programs | Median insert without / with index ms | DB size without / with index MiB | Insert overhead | Storage overhead |
+|---:|---:|---:|---:|---:|
+| 10,000 | 20.938 / 25.815 | 0.715 / 0.969 | 23.3% | 35.5% |
+| 100,000 | 236.234 / 289.210 | 7.273 / 9.867 | 22.4% | 35.7% |
+
+The compound index was **not added**. Its measured p50 read gain (about 7–23% in these fixtures) did not justify the repeated 22–23% insert cost and 35–36% storage increase. Production `ProgramDatabase` remains on its existing indexes. No schema migration was made.
 
 ## Security and correctness boundaries
 
