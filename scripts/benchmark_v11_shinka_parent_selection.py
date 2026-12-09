@@ -1,7 +1,7 @@
 """Paired SQLite benchmark: previous Shinka N+1 parent sampling vs batched sampling.
 
-Fixture models four islands, 90% correct and 50% archived within each island.
-Timings are local microbenchmarks, not production throughput claims.
+The fixture models four islands, 90% correct rows, and a 50% archive rate per
+island. Timings are local microbenchmarks, not production throughput claims.
 """
 from __future__ import annotations
 
@@ -102,25 +102,20 @@ def run(total: int, repeats: int) -> dict:
     old = lambda: previous_n_plus_one(conn, get_program, 0)
     new = lambda: optimized.sample_parent(0)
     for _ in range(5):
-        old()
-        new()
+        old(); new()
     old_ms, new_ms = [], []
     for seed in range(repeats):
         np.random.seed(120000 + seed)
-        start = time.perf_counter_ns()
-        old_parent = old()
+        start = time.perf_counter_ns(); old_parent = old()
         old_ms.append((time.perf_counter_ns() - start) / 1e6)
         np.random.seed(120000 + seed)
-        start = time.perf_counter_ns()
-        new_parent = new()
+        start = time.perf_counter_ns(); new_parent = new()
         new_ms.append((time.perf_counter_ns() - start) / 1e6)
         if old_parent.id != new_parent.id:
             raise AssertionError(f"selected-parent mismatch at {total} rows / seed {seed}")
 
-    np.random.seed(4242)
-    old_peak = peak_kib(old)
-    np.random.seed(4242)
-    new_peak = peak_kib(new)
+    np.random.seed(4242); old_peak = peak_kib(old)
+    np.random.seed(4242); new_peak = peak_kib(new)
 
     def summary(values, peak):
         return {"p50_ms": round(percentile(values, .50), 3),
@@ -128,7 +123,6 @@ def run(total: int, repeats: int) -> dict:
                 "p99_ms": round(percentile(values, .99), 3),
                 "mean_ms": round(statistics.mean(values), 3),
                 "python_peak_kib": round(peak, 1)}
-
     result = {
         "total_programs": total,
         "island_count": 4,
