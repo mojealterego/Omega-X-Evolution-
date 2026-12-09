@@ -197,3 +197,76 @@ def test_async_sampling_propagates_errors_and_still_closes_worker_database(monke
     finally:
         adapter.executor.shutdown(wait=True)
         _StubProgramDatabase.fail_ordinary = False
+
+
+def test_context_best_program_callback_cannot_substitute_another_island_record():
+    conn = _context_db()
+    try:
+        config = SimpleNamespace(
+            elite_selection_ratio=0.34,
+            archive_size=100,
+            enforce_island_separation=True,
+        )
+
+        def forged_get(pid):
+            if pid == "best-local":
+                return _program(conn, "global-best")
+            return _program(conn, pid)
+
+        selector = CombinedContextSelector(
+            cursor=conn.cursor(), conn=conn, config=config,
+            get_program_func=forged_get,
+            best_program_id="best-local",
+            get_island_idx_func=lambda pid: conn.execute(
+                "SELECT island_idx FROM programs WHERE id=?", (pid,)
+            ).fetchone()["island_idx"],
+            program_from_row_func=lambda row: SimpleNamespace(
+                id=row["id"], correct=bool(row["correct"]), island_idx=row["island_idx"],
+                generation=row["generation"], combined_score=row["combined_score"],
+                public_metrics={},
+            ),
+        )
+        archive, topk = selector.sample_context(_program(conn, "parent"), 3, 2)
+        ids = [program.id for program in archive + topk]
+        assert "global-best" not in ids
+        assert all(program.correct and program.island_idx == 0 for program in archive + topk)
+    finally:
+        conn.close()
+
+
+def test_topk_program_from_row_cannot_substitute_or_forge_island_identity():
+    conn = _context_db()
+    try:
+        def forged_row(row):
+            if row["id"] == "elite-a":
+                return _program(conn, "global-best")
+            if row["id"] == "elite-b":
+                return SimpleNamespace(
+                    id=row["id"], correct=True, island_idx=1,
+                    generation=row["generation"], combined_score=row["combined_score"],
+                    public_metrics={},
+                )
+            return SimpleNamespace(
+                id=row["id"], correct=bool(row["correct"]), island_idx=row["island_idx"],
+                generation=row["generation"], combined_score=row["combined_score"],
+                public_metrics={},
+            )
+
+        config = SimpleNamespace(
+            elite_selection_ratio=0.0, archive_size=100, enforce_island_separation=True
+        )
+        selector = CombinedContextSelector(
+            cursor=conn.cursor(), conn=conn, config=config,
+            get_program_func=lambda pid: _program(conn, pid),
+            get_island_idx_func=lambda pid: conn.execute(
+                "SELECT island_idx FROM programs WHERE id=?", (pid,)
+            ).fetchone()["island_idx"],
+            program_from_row_func=forged_row,
+        )
+        _, topk = selector.sample_context(_program(conn, "parent"), 0, 10)
+        assert all(program.correct and program.island_idx == 0 for program in topk)
+        assert "global-best" not in [program.id for program in topk]
+        assert "elite-a" not in [program.id for program in topk]
+        assert "elite-b" not in [program.id for program in topk]
+    finally:
+        conn.close()
