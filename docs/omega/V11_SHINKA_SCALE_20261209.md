@@ -47,7 +47,7 @@ python -m pytest -q -o addopts='' \\
 python -m compileall -q omega_x_evolution shinka tests
 ```
 
-Final selected v11 suite after ProgramDatabase caller, context, async and row-decoder source-replay integration: **572 passed, 1 warning, 0.99 s**; compileall completed successfully. The suite includes checkout recovery, Shinka parent integrity, 500 seeded adversarial schedules, scale/race, expected-ID substitution, six ProgramDatabase SQLite-contract cases, eight exact-source ProgramDatabase method-replay cases, nine context/async source-replay cases and two exact `_program_from_row` replay cases. The only warning is the expected duplicate ZIP-entry warning in the negative archive-tampering test; the test itself passed.
+Final selected v11 suite after ProgramDatabase caller, context, async and row-decoder source-replay integration: **572 passed, 1 warning, 1.04 s**; compileall completed successfully. The suite includes checkout recovery, Shinka parent integrity, 500 seeded adversarial schedules, scale/race, expected-ID substitution, six ProgramDatabase SQLite-contract cases, eight exact-source ProgramDatabase method-replay cases, nine context/async source-derived replay cases and two exact `_program_from_row` replay cases. The only warning is the expected duplicate ZIP-entry warning in the negative archive-tampering test; the test itself passed.
 
 This execution occurred in the available partial local test workspace, not a byte-identical complete checkout of current `main`. The final paired A/B and index measurements were re-run after expected-ID hardening (production module commit `08fcf35b5ef6ee8ae549dabb6a071dc260cc0214`); the retained JSON reflects this final code state.
 
@@ -148,7 +148,7 @@ Current production source on main: blob `169c18e3d8daf34067e3292cc39b406bd15ddff
 
 A direct-import test file was committed for execution on a complete checkout: `tests/test_v11_shinka_context_async.py`, blob `2ecc9334999bce4a6257c6895ff570f65c00f59a`, eleven cases. It covers context uniqueness, island separation, controlled global fallback, read-only worker cleanup, async error propagation, callback substitution, forged identity/rank metadata, malformed JSON, and the production ProgramDatabase row decoder. These direct package imports were **not** executed in the current partial local checkout.
 
-Instead, nine source-derived local replay tests compile and run the retrieved selector/async method logic against in-memory SQLite and a deterministic read-only ProgramDatabase adapter. Harness file Git blob `225d8b870819cd30a84db4135725c463f6eb409b`, SHA-256 `e301ea47480e90eaa905f66e104061118f84a4c73bbd3e1e56d0a2b00878832e`. This is a local engineering source replay, not an actual import or full lifecycle run of the production modules.
+Instead, nine source-derived local replay tests compile and run reconstructed context-selector logic and source-derived async method bodies against in-memory SQLite and a deterministic read-only ProgramDatabase adapter. Harness file Git blob `1aaf6be33fc8adb42ca03720b63470df86beeafe`, SHA-256 `fd4f99eebe57549ac0bd1ee694860f1344ee6941af7f1fd75f3cf05e48f0f8c9`. The context implementation is derived from the current `inspirations.py` blob but is not byte-identical to the production module; these are source-derived simulations, not actual imports or full lifecycle runs.
 
 Machine-readable evidence: [`context-async.json`](evidence/v11-shinka-scale-20261209/context-async.json). The combined 570-test local run and compileall result are recorded there with their explicit limitations.
 
