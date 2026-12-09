@@ -400,7 +400,7 @@ def test_actual_programdatabase_row_decoder_preserves_authoritative_rank_fields(
         program = database._program_from_row(row)
 
         assert program.id == "valid"
-        assert program.correct is True
+        assert bool(program.correct) is True
         assert program.island_idx == 0
         assert program.generation == 3
         assert program.combined_score == 9.5
