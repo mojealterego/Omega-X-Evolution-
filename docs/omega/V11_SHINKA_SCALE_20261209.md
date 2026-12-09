@@ -6,14 +6,16 @@ This is a continuation of the active v11 comparative-benchmark item. It improves
 
 ## Production change on main
 
-- Commit: `108f2598322a31096b19279081f5ad37c0634027`
+- Optimization commit: `108f2598322a31096b19279081f5ad37c0634027`
+- Identity-hardening commit: `08fcf35b5ef6ee8ae549dabb6a071dc260cc0214`
 - File: `shinka/database/parents.py`
-- Previous production blob: `cbe62908de975395ff0542ad90a3fecfd6e13fe3`
-- New production blob: `6b046c1d6c11a16c9671a33852ecab8f5dd4aff0`
+- Pre-optimization blob: `cbe62908de975395ff0542ad90a3fecfd6e13fe3`
+- Intermediate optimized blob: `6b046c1d6c11a16c9671a33852ecab8f5dd4aff0`
+- Current production blob after expected-ID hardening: `7b847d3d57c0516035ef91efacf54af7bd68b5f9`
 
 The previous power-law archive path materialized every archived Program through `get_program` and performed an additional authoritative-row lookup for every candidate. This was an avoidable N+1 query pattern. The revised path fetches candidate IDs and their authoritative eligibility/score fields in one query, sorts the metadata rows, materializes only the selected Program, compares it with the row snapshot, and rechecks the selected parent against live SQLite state. If the callback is stale or the row changed, the candidate is removed and the remaining eligible candidates are sampled again. The all-correct fallback uses the same bounded materialization path. The final selector gate remains authoritative.
 
-The modified `PowerLawSamplingStrategy` source block is 4,696 ASCII bytes and independently hashes as Git blob `359ea7173e681a5521a1cf4cb71989e6ea9a752a` in both the committed production file and the local test copy. The complete production module was not byte-for-byte recovered into the local checkout; this scoped block comparison is not a full repository source-recovery claim.
+The optimized `PowerLawSamplingStrategy` block before identity hardening had blob `359ea7173e681a5521a1cf4cb71989e6ea9a752a`. After expected-ID hardening, the final production block is `aa5065c5304fd1be19297f5a8fe7c9e1f3d67e2e`. The entire production module was not byte-for-byte recovered into the local checkout; the evidence is limited to the exact production blocks listed later in this report.
 
 ## Regression tests committed
 
@@ -41,7 +43,7 @@ python -m pytest -ra -v \
 python -m compileall -q omega_x_evolution shinka tests
 ```
 
-Result after expected-ID hardening: **547 passed, 1 warning, 0.99 s**; compileall completed successfully. The extra six tests exercise same-island object substitution for all five strategies plus fix mode. The warning is the expected duplicate ZIP-entry warning in the negative archive-tampering test; the test itself passed.
+Final selected v11 suite after ProgramDatabase contract integration: **561 passed, 1 warning, 1.11 s**; compileall completed successfully. The suite includes checkout recovery, Shinka integrity, 500 seeded adversarial schedules, scale/race, expected-ID substitution, six committed ProgramDatabase SQLite-contract cases and eight local exact-source ProgramDatabase method-replay cases. The only warning is the expected duplicate ZIP-entry warning in the negative archive-tampering test; the test itself passed.
 
 This execution occurred in the available partial local test workspace, not a byte-identical complete checkout of current `main`. The final paired A/B and index measurements were re-run after expected-ID hardening (production module commit `08fcf35b5ef6ee8ae549dabb6a071dc260cc0214`); the retained JSON reflects this final code state.
 
@@ -110,6 +112,21 @@ The relevant production blocks in the local test workspace match the current rem
 | `CombinedParentSelector` | `c7353d30f187c9f975f374f27411e08f7851e4b3` |
 
 The entire `parents.py` module was not restored into the local workspace byte-for-byte; the exact-byte claim is limited to the seven production blocks above and the tests were run in a partial checkout. The current remote module blob is `7b847d3d57c0516035ef91efacf54af7bd68b5f9`.
+
+## ProgramDatabase caller integration
+
+The production `shinka/database/dbase.py` blob on `main` is `a9fa19dbdb439a913dc7fd9f36918185084e0295`. Two exact source slices were retrieved from this blob, independently hashed as Git blobs, and executed in the local test workspace:
+
+| ProgramDatabase method | Source lines | Exact method blob |
+|---|---:|---|
+| `ProgramDatabase.sample` | 1194–1307 | `ae4f94fdbac9d99bc954c4007a9e18f4d6df5671` |
+| `ProgramDatabase.sample_with_fix_mode` | 1309–1512 | `affb19efa8e4375488273524dc7cb88356409e25` |
+
+The exact source method bodies were compiled and executed from pinned text in `tests/test_v11_shinka_programdb_exact_source.py` (local file Git blob `fc55d2d3518ab84eda31031b14dd07e171b3fbca`). This exercised the actual ProgramDatabase-to-CombinedParentSelector handoff and FIX-mode path against in-memory SQLite. The real production `CombinedParentSelector` and all five strategies were used. ProgramDatabase construction, island manager/sampler and `CombinedContextSelector` were deterministic test collaborators; context sampling was stubbed to empty lists.
+
+A re-runnable contract subset was committed to `tests/test_v11_shinka_programdb_contract.py` (blob `d92753ca9de5cd64159888c3a09f7e5a52f530d0`): five strategy cases ensure that a foreign-island and incorrect high-score record cannot be selected, and one FIX-mode case confirms an incorrect record is selected only from the requested island. This is a focused caller-contract integration, not a full ProgramDatabase lifecycle, `AsyncProgramDatabase`, or `AsyncRunner` execution.
+
+Machine-readable evidence: [`programdb-contract.json`](evidence/v11-shinka-scale-20261209/programdb-contract.json). Local exact-source and contract execution is in addition to the previously recorded selector tests; neither is a full repository regression.
 
 ## Security and correctness boundaries
 
