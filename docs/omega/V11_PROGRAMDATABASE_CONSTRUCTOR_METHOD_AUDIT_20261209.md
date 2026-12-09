@@ -41,3 +41,25 @@ Continuation of the active v11 comparative-benchmark acceptance item, prompted b
 This audit is based on the retrieved source blob and line-level control flow only. No constructor, migration, write, rollback, retry, deferred-maintenance, or concurrent-writer test was executed in a complete current checkout. These rows are **OPEN**, not PASS. Do not convert source inspection or simulated collaborator tests into production-lifecycle parity.
 
 Next: recover the current `main` snapshot, implement the constructor/lifecycle regression matrix against the real `ProgramDatabase` and SQLite, run it plus the previously recorded v11 focused suite, capture logs tied to the final commit/tree, and continue the remaining named-system comparative execution. External/paid infrastructure remains unnecessary; faithful local fault and concurrency simulations are acceptable when explicitly scoped.
+
+## 2026-12-09 follow-up — migration defect and regression tests
+
+A concrete backward-compatibility defect was found in `ProgramDatabase._create_tables`: `idx_programs_system_prompt_id` was created before migration 2 added `system_prompt_id`. On a legacy table without that column, index creation raised `sqlite3.OperationalError` before the migration code could run.
+
+Correction committed on `main`:
+- Commit: `7065cac0cca222f322e99789e38b8f6d0d63a63a`
+- File: `shinka/database/dbase.py`
+- New production blob: `04c0ed99c558e030200fefd538180c60e187039d`
+- Change: defer the dependent index until after `_run_migrations`, then commit the index.
+
+New regression suite committed:
+- Commit: `7637d133826f69c9533469ae02ec93dde3a89f5b`
+- Follow-up commit adding real sync/async sampling cases: `741b87f9c362c237ec4c00a1b91e753cc976b59a`
+- File: `tests/test_v11_programdatabase_lifecycle.py`
+- Current test blob: `47dc92008d1d8ab0aedb5614b56d0bc71888da31`
+- Seven cases cover legacy schema migration and preserved data, duplicate-insert rollback and parent child-count, read-only reads/write rejection, missing read-only database, repeated close, actual synchronous parent/context sampling, and actual asynchronous sampling via a persistent read-only worker connection.
+
+Bounded local SQL simulation: the legacy schema migration order and duplicate-insert transaction rollback both passed using SQLite directly. This checks the relevant SQLite operations, but does **not** execute the repository's `ProgramDatabase` implementation.
+
+Execution boundary: the seven new pytest cases have not yet been run against the complete current checkout. The current environment has no `shinka` checkout/import and cannot resolve or connect to GitHub; the GDP local executor is not authenticated. Therefore the production fix and test sources are verified as committed Git objects, but PDB-C01–PDB-C10 remain open pending execution of these tests and the remaining read-only, migration-failure, fault-injection, and concurrent-writer cases in a complete checkout. v11 remains IN_PROGRESS.
+
