@@ -3,10 +3,11 @@
   "timestamp": "2026-12-09",
   "repository": "mojealterego/Omega-X-Evolution-",
   "branch": "main",
+  "main_head": "fa3c64b8d7c0f3ad3280db4591d9a062c8d551e2",
   "production_sources": {
     "shinka/database/inspirations.py": {
       "git_blob": "169c18e3d8daf34067e3292cc39b406bd15ddff7",
-      "bytes": 16441
+      "bytes": 16564
     },
     "shinka/database/async_dbase.py": {
       "git_blob": "b0092566d390e9ffdcfb29e64c6c6ee36f2b858c",
@@ -21,21 +22,22 @@
     "coverage": [
       "CombinedContextSelector excludes parent, duplicate, incorrect and foreign-island records.",
       "Global inspiration fallback remains disabled under island separation and is available when separation is disabled.",
-      "AsyncProgramDatabase.sample_async and sample_with_fix_mode_async return values from the worker, preserve forwarded arguments, propagate failures and close read-only ProgramDatabase handles.",
+      "AsyncProgramDatabase.sample_async and sample_with_fix_mode_async return worker results, preserve argument forwarding, propagate exceptions and close read-only ProgramDatabase handles.",
       "Archive and best-program callbacks cannot substitute a different object or alter identity/rank metadata.",
       "Top-K row mapping cannot substitute a different record, forge island identity or forge combined_score.",
       "Malformed public_metrics JSON is rejected without terminating the selector."
     ],
-    "execution_state": "committed for direct execution on complete checkout; production imports were not executed in this partial local checkout"
+    "execution_state": "Committed for direct execution on complete checkout. Not executed by local imports because the complete production package checkout is unavailable."
   },
   "local_source_slice_harness": {
     "path": "tests/test_v11_shinka_context_async_source_replay.py",
     "git_blob": "225d8b870819cd30a84db4135725c463f6eb409b",
     "sha256": "e301ea47480e90eaa905f66e104061118f84a4c73bbd3e1e56d0a2b00878832e",
+    "bytes": 33981,
     "test_count": 9,
     "result": "9 passed, 0 warnings",
-    "execution": "Runs source-derived context selector logic and sample_async/sample_with_fix_mode_async method bodies against in-memory SQLite and a deterministic read-only ProgramDatabase adapter. Covers identity, island, correctness, score and malformed-metrics forgery.",
-    "limitations": "The local harness is a source-derived replay, not an import of the current production package modules. The async adapter's ProgramDatabase constructor/lifecycle is mocked."
+    "execution": "Runs source-derived ArchiveInspirationSelector, TopKInspirationSelector and async sample method bodies against in-memory SQLite and a deterministic read-only ProgramDatabase adapter. Covers identity, island, correctness, generation, score, public_metrics and malformed-JSON cases.",
+    "limitations": "Source-derived replay, not an import of the current production package modules. The async adapter's ProgramDatabase constructor/lifecycle is mocked."
   },
   "combined_local_v11_subset": {
     "command": "python -m pytest -q -o addopts='' tests/test_v11_checkout.py tests/test_v11_shinka_parent_integrity.py tests/test_v11_shinka_adversarial_sim.py tests/test_v11_shinka_parent_scale.py tests/test_v11_shinka_expected_identity.py tests/test_v11_shinka_programdb_contract.py tests/test_v11_shinka_programdb_exact_source.py tests/test_v11_shinka_context_async_source_replay.py",
@@ -60,7 +62,7 @@
     "failed": 0,
     "warnings": 1,
     "warning_detail": "Expected duplicate ZIP-entry warning in archive tampering negative test; the test itself passed.",
-    "duration_seconds": 1.06,
+    "duration_seconds": 1.01,
     "compileall": "PASS"
   },
   "limitations": [
