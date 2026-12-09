@@ -1,0 +1,211 @@
+{
+  "schema": "omega-v11-shinka-scale-evidence-v1",
+  "timestamp": "2026-12-09",
+  "environment": {
+    "python": "CPython 3.13.5",
+    "numpy": "2.3.5",
+    "sqlite": "3.46.1",
+    "pytest": "9.0.2"
+  },
+  "primary_ab": {
+    "type": "in-memory SQLite paired microbenchmark; not production throughput",
+    "fixture": "4 islands; 90% correct and 50% archived within each island; selected island 0",
+    "warmup_samples": 5,
+    "paired_seed_policy": "identical NumPy seed for old/new arm in each pair",
+    "parity": "selected Program IDs matched for every timed pair",
+    "rows": [
+      {
+        "programs": 1000,
+        "correct_in_island": 225,
+        "archived_correct_in_island": 117,
+        "samples": 30,
+        "old": {
+          "p50_ms": 0.879,
+          "p95_ms": 1,
+          "p99_ms": 1.065,
+          "mean_ms": 0.897,
+          "python_peak_kib": 102
+        },
+        "new": {
+          "p50_ms": 0.238,
+          "p95_ms": 0.27,
+          "p99_ms": 0.274,
+          "mean_ms": 0.245,
+          "python_peak_kib": 22.4
+        },
+        "mean_latency_reduction_percent": 72.7,
+        "python_peak_reduction_percent": 78
+      },
+      {
+        "programs": 10000,
+        "correct_in_island": 2250,
+        "archived_correct_in_island": 1125,
+        "samples": 30,
+        "old": {
+          "p50_ms": 8.442,
+          "p95_ms": 9.533,
+          "p99_ms": 15.248,
+          "mean_ms": 8.848,
+          "python_peak_kib": 952.7
+        },
+        "new": {
+          "p50_ms": 2.134,
+          "p95_ms": 2.37,
+          "p99_ms": 2.53,
+          "mean_ms": 2.171,
+          "python_peak_kib": 225.8
+        },
+        "mean_latency_reduction_percent": 75.5,
+        "python_peak_reduction_percent": 76.3
+      },
+      {
+        "programs": 50000,
+        "correct_in_island": 11250,
+        "archived_correct_in_island": 5625,
+        "samples": 30,
+        "old": {
+          "p50_ms": 46.153,
+          "p95_ms": 72.816,
+          "p99_ms": 101.541,
+          "mean_ms": 49.62,
+          "python_peak_kib": 4873.1
+        },
+        "new": {
+          "p50_ms": 12.457,
+          "p95_ms": 16.317,
+          "p99_ms": 24.541,
+          "mean_ms": 13.169,
+          "python_peak_kib": 1387.1
+        },
+        "mean_latency_reduction_percent": 73.5,
+        "python_peak_reduction_percent": 71.5
+      },
+      {
+        "programs": 100000,
+        "correct_in_island": 22500,
+        "archived_correct_in_island": 11250,
+        "samples": 15,
+        "old": {
+          "p50_ms": 105.055,
+          "p95_ms": 145.198,
+          "p99_ms": 169.068,
+          "mean_ms": 111.138,
+          "python_peak_kib": 9825.4
+        },
+        "new": {
+          "p50_ms": 28.868,
+          "p95_ms": 35.119,
+          "p99_ms": 38.511,
+          "mean_ms": 30.051,
+          "python_peak_kib": 2917.6
+        },
+        "mean_latency_reduction_percent": 73,
+        "python_peak_reduction_percent": 70.3
+      }
+    ],
+    "memory_measurement": "tracemalloc peak for a separate single sample; excludes SQLite C allocations and process RSS"
+  },
+  "composite_index": {
+    "proposed_index": "(island_idx, correct, combined_score DESC, id)",
+    "fixture": "same 4-island, 90%-correct, 50%-archived dataset",
+    "results": [
+      {
+        "programs": 1000,
+        "without": {
+          "p50_ms": 0.238,
+          "p95_ms": 0.339,
+          "p99_ms": 0.416,
+          "mean_ms": 0.253
+        },
+        "with": {
+          "p50_ms": 0.221,
+          "p95_ms": 0.257,
+          "p99_ms": 0.262,
+          "mean_ms": 0.225
+        },
+        "p50_improvement_percent": 7.1
+      },
+      {
+        "programs": 10000,
+        "without": {
+          "p50_ms": 2.073,
+          "p95_ms": 2.368,
+          "p99_ms": 2.919,
+          "mean_ms": 2.15
+        },
+        "with": {
+          "p50_ms": 1.786,
+          "p95_ms": 1.935,
+          "p99_ms": 2.014,
+          "mean_ms": 1.797
+        },
+        "p50_improvement_percent": 13.8
+      },
+      {
+        "programs": 50000,
+        "without": {
+          "p50_ms": 11.456,
+          "p95_ms": 15.192,
+          "p99_ms": 19.419,
+          "mean_ms": 12.09
+        },
+        "with": {
+          "p50_ms": 9.906,
+          "p95_ms": 12.27,
+          "p99_ms": 13.776,
+          "mean_ms": 10.258
+        },
+        "p50_improvement_percent": 13.5
+      },
+      {
+        "programs": 100000,
+        "without": {
+          "p50_ms": 25.9,
+          "p95_ms": 35.509,
+          "p99_ms": 88.84,
+          "mean_ms": 29.626
+        },
+        "with": {
+          "p50_ms": 20.021,
+          "p95_ms": 26.946,
+          "p99_ms": 59.086,
+          "mean_ms": 22.036
+        },
+        "p50_improvement_percent": 22.7
+      }
+    ],
+    "query_plan": "EXPLAIN QUERY PLAN confirms the proposed covering index is used for island_idx and correct.",
+    "file_backed_write": {
+      "settings": "journal_mode=DELETE, synchronous=FULL, one explicit transaction, 3 trials per case",
+      "results": [
+        {
+          "programs": 10000,
+          "without": {
+            "median_insert_ms": 20.938,
+            "database_mib": 0.715
+          },
+          "with": {
+            "median_insert_ms": 25.815,
+            "database_mib": 0.969
+          },
+          "insert_overhead_percent": 23.3,
+          "storage_overhead_percent": 35.5
+        },
+        {
+          "programs": 100000,
+          "without": {
+            "median_insert_ms": 236.234,
+            "database_mib": 7.273
+          },
+          "with": {
+            "median_insert_ms": 289.21,
+            "database_mib": 9.867
+          },
+          "insert_overhead_percent": 22.4,
+          "storage_overhead_percent": 35.7
+        }
+      ]
+    },
+    "decision": "Do not add the composite index by default: its 10k-100k p50 read gains did not justify the measured 22-23% bulk-write and 35-36% storage overhead."
+  }
+}
