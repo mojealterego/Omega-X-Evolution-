@@ -41,9 +41,9 @@ python -m pytest -ra -v \
 python -m compileall -q omega_x_evolution shinka tests
 ```
 
-Result: **541 passed, 1 warning, 0.92 s**; compileall completed successfully. The warning is the expected duplicate ZIP-entry warning in the negative archive-tampering test; the test itself passed.
+Result after expected-ID hardening: **547 passed, 1 warning, 0.99 s**; compileall completed successfully. The extra six tests exercise same-island object substitution for all five strategies plus fix mode. The warning is the expected duplicate ZIP-entry warning in the negative archive-tampering test; the test itself passed.
 
-This execution occurred in the available partial local test workspace, not a byte-identical complete checkout of current `main`. The two newly committed test files match their remote Git blobs exactly, and the changed production class block was separately matched by Git blob hash. No claim is made that the entire 273+ test-file repository regression ran.
+This execution occurred in the available partial local test workspace, not a byte-identical complete checkout of current `main`. The committed adversarial, scale and expected-identity test files were checked against their remote Git blobs. The helper and all six production blocks exercised by the tests (power-law, weighted, beam, best-of-N, sequential and CombinedParentSelector) were each matched by their Git blob hashes. The changed production class blocks were separately matched by Git blob hash. No claim is made that the entire 273+ test-file repository regression ran.
 
 ## Paired A/B SQLite scale benchmark
 
@@ -88,6 +88,26 @@ File-backed inserts were measured across three trials, with `journal_mode=DELETE
 | 100,000 | 236.234 / 289.210 | 7.273 / 9.867 | 22.4% | 35.7% |
 
 The compound index was **not added**. Its measured p50 read gain (about 7–23% in these fixtures) did not justify the repeated 22–23% insert cost and 35–36% storage increase. Production `ProgramDatabase` remains on its existing indexes. No schema migration was made.
+
+## Expected-ID integrity hardening
+
+A further review found that checking only `correct` and `island_idx` allowed a faulty callback to return a *different but otherwise valid* Program from the same island. The selector now accepts `expected_id` in the eligibility guard and checks the loaded object's ID against the ID selected from SQLite. This is applied to power-law candidates and fallbacks, weighted archive and fallback selections, cached best IDs, beam parent IDs, best-of-N and sequential query results, the combined selector's explicit fallback, and the selected incorrect record in FIX mode. The beam's `get_best_program_func` returns the intended object directly; it is checked against its own authoritative row because there is no separate selected ID argument to compare.
+
+New tests: `tests/test_v11_shinka_expected_identity.py` — five strategy-specific same-island/correct object-substitution cases and one same-island FIX-mode substitution case. All six pass.
+
+The relevant production blocks in the local test workspace match the current remote Git blobs individually:
+
+| Production block | Git blob |
+|---|---|
+| `_eligible_parent` | `d71f6c5ef811b69680bed48eafb4398d88e7d9b0` |
+| `PowerLawSamplingStrategy` | `aa5065c5304fd1be19297f5a8fe7c9e1f3d67e2e` |
+| `WeightedSamplingStrategy` | `8e3ca8bb05b3c98a1c5f6d9ca8616f6c9b0fb527` |
+| `BeamSearchSamplingStrategy` | `7a07ed5b2cd878cac4c9664e1a2f6c53264ffa1a` |
+| `BestOfNSamplingStrategy` | `f44d3ba1f165d1f8152526a44524dc650fe548b3` |
+| `SequentialSamplingStrategy` | `a71831ff60b5cbc15949b777a3154447141b8fca` |
+| `CombinedParentSelector` | `c7353d30f187c9f975f374f27411e08f7851e4b3` |
+
+The entire `parents.py` module was not restored into the local workspace byte-for-byte; the exact-byte claim is limited to the seven production blocks above and the tests were run in a partial checkout. The current remote module blob is `7b847d3d57c0516035ef91efacf54af7bd68b5f9`.
 
 ## Security and correctness boundaries
 
