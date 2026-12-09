@@ -270,3 +270,90 @@ def test_topk_program_from_row_cannot_substitute_or_forge_island_identity():
         assert "elite-b" not in [program.id for program in topk]
     finally:
         conn.close()
+
+
+def test_archive_get_program_callback_cannot_forge_same_id_rank_fields():
+    conn = _context_db()
+    try:
+        config = SimpleNamespace(
+            elite_selection_ratio=0.34,
+            archive_size=100,
+            enforce_island_separation=True,
+        )
+
+        def forged_get(pid):
+            program = _program(conn, pid)
+            if pid == "best-local":
+                program.combined_score = 1_000_000.0
+            elif pid == "elite-a":
+                program.generation += 50
+            return program
+
+        selector = CombinedContextSelector(
+            cursor=conn.cursor(), conn=conn, config=config,
+            get_program_func=forged_get,
+            best_program_id="best-local",
+            get_island_idx_func=lambda pid: conn.execute(
+                "SELECT island_idx FROM programs WHERE id=?", (pid,)
+            ).fetchone()["island_idx"],
+            program_from_row_func=lambda row: SimpleNamespace(
+                id=row["id"], correct=bool(row["correct"]), island_idx=row["island_idx"],
+                generation=row["generation"], combined_score=row["combined_score"],
+                public_metrics={},
+            ),
+        )
+        archive, _ = selector.sample_context(_program(conn, "parent"), 3, 0)
+        ids = [program.id for program in archive]
+        assert "best-local" not in ids
+        assert "elite-a" not in ids
+        for program in archive:
+            stored = conn.execute(
+                "SELECT correct,island_idx,generation,combined_score FROM programs WHERE id=?",
+                (program.id,),
+            ).fetchone()
+            assert stored["correct"] == 1
+            assert stored["island_idx"] == 0
+            assert program.generation == stored["generation"]
+            assert program.combined_score == stored["combined_score"]
+    finally:
+        conn.close()
+
+
+def test_topk_rejects_forged_score_and_malformed_public_metrics_json():
+    conn = _context_db()
+    try:
+        conn.execute(
+            "UPDATE programs SET public_metrics=? WHERE id=?",
+            ("{malformed-json", "elite-c"),
+        )
+        conn.commit()
+
+        def forged_row(row):
+            program = SimpleNamespace(
+                id=row["id"], correct=bool(row["correct"]), island_idx=row["island_idx"],
+                generation=row["generation"], combined_score=row["combined_score"],
+                public_metrics={},
+            )
+            if row["id"] == "elite-b":
+                program.combined_score = 1_000_000.0
+            return program
+
+        config = SimpleNamespace(
+            elite_selection_ratio=0.0, archive_size=100, enforce_island_separation=True
+        )
+        selector = CombinedContextSelector(
+            cursor=conn.cursor(), conn=conn, config=config,
+            get_program_func=lambda pid: _program(conn, pid),
+            get_island_idx_func=lambda pid: conn.execute(
+                "SELECT island_idx FROM programs WHERE id=?", (pid,)
+            ).fetchone()["island_idx"],
+            program_from_row_func=forged_row,
+        )
+        _, topk = selector.sample_context(_program(conn, "parent"), 0, 10)
+        ids = [program.id for program in topk]
+        assert "elite-a" in ids
+        assert "elite-b" not in ids
+        assert "elite-c" not in ids
+        assert all(program.island_idx == 0 for program in topk)
+    finally:
+        conn.close()
