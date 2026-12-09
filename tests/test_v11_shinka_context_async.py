@@ -357,3 +357,85 @@ def test_topk_rejects_forged_score_and_malformed_public_metrics_json():
         assert all(program.island_idx == 0 for program in topk)
     finally:
         conn.close()
+
+
+def _program_row_db():
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    conn.execute("""
+        CREATE TABLE programs(
+            id TEXT PRIMARY KEY, code TEXT NOT NULL, language TEXT NOT NULL,
+            parent_id TEXT, archive_inspiration_ids TEXT, top_k_inspiration_ids TEXT,
+            generation INTEGER, timestamp REAL, code_diff TEXT, combined_score REAL,
+            public_metrics TEXT, private_metrics TEXT, text_feedback TEXT,
+            complexity REAL, embedding TEXT, embedding_pca_2d TEXT,
+            embedding_pca_3d TEXT, embedding_cluster_id INTEGER, correct INTEGER,
+            children_count INTEGER, metadata TEXT, migration_history TEXT,
+            island_idx INTEGER, system_prompt_id TEXT
+        )
+    """)
+    return conn
+
+
+def _insert_program_row(conn, pid, *, metrics, score, island=0):
+    values = (
+        pid, "print(1)", "python", None, "[]", "[]", 3, 3.0, None, score,
+        metrics, "{}", "", 0.0, "[]", "[]", "[]", None, 1, 0, "{}", "[]",
+        island, None,
+    )
+    conn.execute(
+        "INSERT INTO programs VALUES (" + ",".join("?" for _ in values) + ")",
+        values,
+    )
+
+
+def test_actual_programdatabase_row_decoder_preserves_authoritative_rank_fields():
+    conn = _program_row_db()
+    try:
+        _insert_program_row(conn, "valid", metrics='{"accuracy":0.95}', score=9.5)
+        row = conn.execute("SELECT * FROM programs WHERE id='valid'").fetchone()
+        database = dbase_module.ProgramDatabase.__new__(dbase_module.ProgramDatabase)
+        program = database._program_from_row(row)
+
+        assert program.id == "valid"
+        assert program.correct is True
+        assert program.island_idx == 0
+        assert program.generation == 3
+        assert program.combined_score == 9.5
+        assert program.public_metrics == {"accuracy": 0.95}
+    finally:
+        conn.close()
+
+
+def test_actual_programdatabase_row_decoder_and_context_guard_fail_closed_on_bad_metrics():
+    conn = _program_row_db()
+    try:
+        _insert_program_row(conn, "bad-json", metrics="{broken", score=1000.0)
+        _insert_program_row(conn, "valid", metrics='{"accuracy":0.8}', score=8.0)
+        database = dbase_module.ProgramDatabase.__new__(dbase_module.ProgramDatabase)
+        config = SimpleNamespace(
+            elite_selection_ratio=0.0,
+            archive_size=100,
+            enforce_island_separation=True,
+        )
+        row = conn.execute("SELECT * FROM programs WHERE id='bad-json'").fetchone()
+        decoded = database._program_from_row(row)
+        assert decoded.public_metrics == {}
+
+        selector = CombinedContextSelector(
+            cursor=conn.cursor(), conn=conn, config=config,
+            get_program_func=lambda pid: database._program_from_row(
+                conn.execute("SELECT * FROM programs WHERE id=?", (pid,)).fetchone()
+            ),
+            get_island_idx_func=lambda pid: conn.execute(
+                "SELECT island_idx FROM programs WHERE id=?", (pid,)
+            ).fetchone()["island_idx"],
+            program_from_row_func=database._program_from_row,
+        )
+        parent = SimpleNamespace(id="parent", island_idx=0, correct=True)
+        _, topk = selector.sample_context(parent, 0, 10)
+        ids = [program.id for program in topk]
+        assert "bad-json" not in ids
+        assert "valid" in ids
+    finally:
+        conn.close()
