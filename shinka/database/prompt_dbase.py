@@ -241,7 +241,9 @@ class SystemPromptDatabase:
         if db_path_str:
             db_file = Path(db_path_str).resolve()
             if not read_only:
-                # Robustness check for unclean shutdown with WAL
+                # Preserve SQLite recovery sidecars on ambiguous startup.
+                # Automatically unlinking them can destroy the only remaining
+                # copy of committed pages after an interrupted database write.
                 db_wal_file = Path(f"{db_file}-wal")
                 db_shm_file = Path(f"{db_file}-shm")
                 if (
@@ -249,14 +251,11 @@ class SystemPromptDatabase:
                     and db_file.stat().st_size == 0
                     and (db_wal_file.exists() or db_shm_file.exists())
                 ):
-                    logger.warning(
-                        f"Prompt database file {db_file} is empty but WAL/SHM files "
-                        "exist. Removing WAL/SHM files to attempt recovery."
+                    raise sqlite3.DatabaseError(
+                        f"Prompt database file {db_file} is empty while WAL/SHM "
+                        "sidecars exist; refusing to delete recovery data. Restore "
+                        "or recover the database from a verified backup before reopening."
                     )
-                    if db_wal_file.exists():
-                        db_wal_file.unlink()
-                    if db_shm_file.exists():
-                        db_shm_file.unlink()
                 db_file.parent.mkdir(parents=True, exist_ok=True)
                 self.conn = sqlite3.connect(str(db_file), timeout=30.0)
                 logger.debug(f"Connected to SystemPrompt SQLite database: {db_file}")
