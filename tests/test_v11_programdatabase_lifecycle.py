@@ -161,3 +161,45 @@ def test_close_is_idempotent(tmp_path):
     db = _open_database(tmp_path / "close.sqlite")
     db.close()
     db.close()
+
+
+def test_program_database_sample_runs_real_parent_and_context_selectors(tmp_path):
+    db = _open_database(tmp_path / "sample.sqlite")
+    try:
+        db.add(_program("seed"), defer_maintenance=True)
+
+        parent, archive_inspirations, top_k_inspirations = db.sample()
+
+        assert parent.id == "seed"
+        assert parent.correct is True
+        assert parent.island_idx == 0
+        assert archive_inspirations == []
+        assert top_k_inspirations == []
+    finally:
+        db.close()
+
+
+def test_async_program_database_sample_uses_persistent_readonly_worker(tmp_path):
+    import asyncio
+
+    from shinka.database.async_dbase import AsyncProgramDatabase
+
+    sync_db = _open_database(tmp_path / "async-sample.sqlite")
+    sync_db.add(_program("async-seed"), defer_maintenance=True)
+    async_db = AsyncProgramDatabase(sync_db=sync_db, max_workers=1)
+
+    async def run_sample():
+        try:
+            return await async_db.sample_async()
+        finally:
+            await async_db.close_async()
+
+    try:
+        parent, archive_inspirations, top_k_inspirations = asyncio.run(run_sample())
+        assert parent.id == "async-seed"
+        assert parent.correct is True
+        assert parent.island_idx == 0
+        assert archive_inspirations == []
+        assert top_k_inspirations == []
+    finally:
+        sync_db.close()
