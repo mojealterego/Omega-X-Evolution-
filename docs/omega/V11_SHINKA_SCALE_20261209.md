@@ -35,15 +35,19 @@ Environment: CPython 3.13.5, pytest 9.0.2, NumPy 2.3.5, SQLite 3.46.1, Linux x86
 Command:
 
 ```bash
-python -m pytest -ra -v \
-  tests/test_v11_checkout.py \
-  tests/test_v11_shinka_parent_integrity.py \
-  tests/test_v11_shinka_adversarial_sim.py \
-  tests/test_v11_shinka_parent_scale.py
+python -m pytest -q -o addopts='' \\
+  tests/test_v11_checkout.py \\
+  tests/test_v11_shinka_parent_integrity.py \\
+  tests/test_v11_shinka_adversarial_sim.py \\
+  tests/test_v11_shinka_parent_scale.py \\
+  tests/test_v11_shinka_expected_identity.py \\
+  tests/test_v11_shinka_programdb_contract.py \\
+  tests/test_v11_shinka_programdb_exact_source.py \\
+  tests/test_v11_shinka_context_async_source_replay.py
 python -m compileall -q omega_x_evolution shinka tests
 ```
 
-Final selected v11 suite after ProgramDatabase contract integration: **561 passed, 1 warning, 1.11 s**; compileall completed successfully. The suite includes checkout recovery, Shinka integrity, 500 seeded adversarial schedules, scale/race, expected-ID substitution, six committed ProgramDatabase SQLite-contract cases and eight local exact-source ProgramDatabase method-replay cases. The only warning is the expected duplicate ZIP-entry warning in the negative archive-tampering test; the test itself passed.
+Final selected v11 suite after ProgramDatabase, context and async source-replay integration: **570 passed, 1 warning, 1.01 s**; compileall completed successfully. The suite includes checkout recovery, Shinka parent integrity, 500 seeded adversarial schedules, scale/race, expected-ID substitution, six ProgramDatabase SQLite-contract cases, eight exact-source ProgramDatabase method-replay cases and nine context/async source-replay cases. The only warning is the expected duplicate ZIP-entry warning in the negative archive-tampering test; the test itself passed.
 
 This execution occurred in the available partial local test workspace, not a byte-identical complete checkout of current `main`. The final paired A/B and index measurements were re-run after expected-ID hardening (production module commit `08fcf35b5ef6ee8ae549dabb6a071dc260cc0214`); the retained JSON reflects this final code state.
 
@@ -128,6 +132,25 @@ A re-runnable contract subset was committed to `tests/test_v11_shinka_programdb_
 
 Machine-readable evidence: [`programdb-contract.json`](evidence/v11-shinka-scale-20261209/programdb-contract.json). Local exact-source and contract execution is in addition to the previously recorded selector tests; neither is a full repository regression.
 
+## Inspiration context and asynchronous database hardening
+
+A review of the production Shinka context path identified a parallel trust-boundary issue: archive and Top-K queries constrained SQLite rows to correct programs, but object callbacks were not checked against the exact selected row. A stale or faulty callback could substitute a different valid-looking program, cross islands, or change fields used to rank Top-K inspirations.
+
+Production fix in `shinka/database/inspirations.py`:
+
+- Added `_eligible_inspiration`, which binds object ID, correctness and island to the selected SQLite row.
+- Where available, it also compares generation, combined_score and decoded public_metrics with the authoritative row.
+- Applies the guard to the cached best-program path, island elites, island random sampling, global random fallback and Top-K row materialization.
+- Malformed public_metrics JSON fails closed for the candidate rather than aborting the entire sampling operation.
+- Retains the existing rule that global fallback is unavailable when island separation is enforced.
+
+Current production source on main: blob `169c18e3d8daf34067e3292cc39b406bd15ddff7` (16,564 bytes). The async wrapper source remains blob `b0092566d390e9ffdcfb29e64c6c6ee36f2b858c`.
+
+A direct-import test file was committed for execution on a complete checkout: `tests/test_v11_shinka_context_async.py`, blob `dc57cc9cde76e63fb0eb80829828915dff4f8461`, nine cases. It covers context uniqueness, island separation, controlled global fallback, read-only worker cleanup, async error propagation, callback substitution, forged identity/rank metadata and malformed JSON. These direct package imports were **not** executed in the current partial local checkout.
+
+Instead, nine source-derived local replay tests compile and run the retrieved selector/async method logic against in-memory SQLite and a deterministic read-only ProgramDatabase adapter. Harness file Git blob `225d8b870819cd30a84db4135725c463f6eb409b`, SHA-256 `e301ea47480e90eaa905f66e104061118f84a4c73bbd3e1e56d0a2b00878832e`. This is a local engineering source replay, not an actual import or full lifecycle run of the production modules.
+
+Machine-readable evidence: [`context-async.json`](evidence/v11-shinka-scale-20261209/context-async.json). The combined 570-test local run and compileall result are recorded there with their explicit limitations.
 ## Security and correctness boundaries
 
 - Normal evolution still requires a currently correct parent in the requested island.
