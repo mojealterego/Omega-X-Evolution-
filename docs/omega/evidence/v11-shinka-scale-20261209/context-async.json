@@ -3,7 +3,6 @@
   "timestamp": "2026-12-09",
   "repository": "mojealterego/Omega-X-Evolution-",
   "branch": "main",
-  "main_head_before_this_evidence_update": "1123c27cea52adae21bc293b0409c187c875f7e5",
   "production_sources": {
     "shinka/database/inspirations.py": {
       "git_blob": "169c18e3d8daf34067e3292cc39b406bd15ddff7",
@@ -87,7 +86,7 @@
   },
   "limitations": [
     "The committed test_v11_shinka_context_async.py imports current production classes but remains unexecuted locally until a complete checkout is available.",
-    "The local context/async source-replay tests are based on retrieved main-branch source and use an in-memory SQLite fixture.",
+    "The nine local context/async source-replay tests are based on retrieved main-branch source and use an in-memory SQLite fixture.",
     "The async wrapper source is tested with a deterministic read-only ProgramDatabase adapter; full database construction, connection pooling and concurrent writes remain untested.",
     "The ProgramDatabase._program_from_row method body is replayed verbatim, but Program.from_dict is represented by a local dataclass adapter implementing the source normalization logic.",
     "AsyncRunner and the full proposal/evaluation pipeline remain unexecuted.",
