@@ -1,3 +1,4 @@
+import json
 import logging
 import sqlite3
 from abc import ABC, abstractmethod
@@ -16,6 +17,16 @@ def _eligible_inspiration(program: Any, expected_id: str, row: sqlite3.Row,
         and bool(row["correct"])
         and program.island_idx == row["island_idx"]
         and (island_idx is None or row["island_idx"] == island_idx)
+        and ("generation" not in row.keys()
+             or program.generation == row["generation"])
+        and ("combined_score" not in row.keys()
+             or program.combined_score == row["combined_score"])
+        and (
+            "public_metrics" not in row.keys()
+            or program.public_metrics == (
+                json.loads(row["public_metrics"]) if row["public_metrics"] else {}
+            )
+        )
     )
 
 
@@ -70,7 +81,7 @@ class ArchiveInspirationSelector(ContextSelectorStrategy):
         # 1. Best program (only if correct)
         if self.best_program_id and self.best_program_id not in insp_ids:
             self.cursor.execute(
-                "SELECT id, correct, island_idx FROM programs WHERE id = ?",
+                "SELECT id, correct, island_idx, generation, combined_score, public_metrics FROM programs WHERE id = ?",
                 (self.best_program_id,),
             )
             best_row = self.cursor.fetchone()
@@ -90,7 +101,7 @@ class ArchiveInspirationSelector(ContextSelectorStrategy):
         if num_elites > 0 and len(inspirations) < n and parent_island_idx is not None:
             self.cursor.execute(
                 """
-                SELECT p.id, p.correct, p.island_idx FROM programs p
+                SELECT p.id, p.correct, p.island_idx, p.generation, p.combined_score, p.public_metrics FROM programs p
                 JOIN archive a ON p.id = a.program_id
                 WHERE p.island_idx = ? AND p.correct = 1
                 ORDER BY p.combined_score DESC
@@ -113,7 +124,7 @@ class ArchiveInspirationSelector(ContextSelectorStrategy):
             if needed > 0:
                 placeholders_rand = ",".join("?" * len(insp_ids))
                 sql_rand = f"""
-                    SELECT p.id, p.correct, p.island_idx FROM programs p
+                    SELECT p.id, p.correct, p.island_idx, p.generation, p.combined_score, p.public_metrics FROM programs p
                     JOIN archive a ON p.id = a.program_id
                     WHERE p.island_idx = ? AND p.correct = 1
                     AND p.id NOT IN ({placeholders_rand})
@@ -135,7 +146,7 @@ class ArchiveInspirationSelector(ContextSelectorStrategy):
             needed = n - len(inspirations)
             if needed > 0:
                 placeholders_rand = ",".join("?" * len(insp_ids))
-                sql_rand = f"""SELECT p.id, p.correct, p.island_idx FROM programs p
+                sql_rand = f"""SELECT p.id, p.correct, p.island_idx, p.generation, p.combined_score, p.public_metrics FROM programs p
                                  JOIN archive a ON p.id = a.program_id
                                  WHERE p.correct = 1
                                  AND p.id NOT IN ({placeholders_rand})
