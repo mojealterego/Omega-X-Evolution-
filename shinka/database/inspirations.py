@@ -9,25 +9,29 @@ logger = logging.getLogger(__name__)
 
 def _eligible_inspiration(program: Any, expected_id: str, row: sqlite3.Row,
                           island_idx: Optional[int] = None) -> bool:
-    """Bind a loaded inspiration object to its authoritative SQLite row."""
-    return (
-        program is not None
-        and program.id == expected_id
-        and bool(program.correct)
-        and bool(row["correct"])
-        and program.island_idx == row["island_idx"]
-        and (island_idx is None or row["island_idx"] == island_idx)
-        and ("generation" not in row.keys()
-             or program.generation == row["generation"])
-        and ("combined_score" not in row.keys()
-             or program.combined_score == row["combined_score"])
-        and (
-            "public_metrics" not in row.keys()
-            or program.public_metrics == (
-                json.loads(row["public_metrics"]) if row["public_metrics"] else {}
-            )
-        )
-    )
+    """Bind a loaded inspiration object and rank fields to its SQLite row."""
+    if (
+        program is None
+        or program.id != expected_id
+        or not bool(program.correct)
+        or not bool(row["correct"])
+        or program.island_idx != row["island_idx"]
+        or (island_idx is not None and row["island_idx"] != island_idx)
+    ):
+        return False
+
+    if "generation" in row.keys() and program.generation != row["generation"]:
+        return False
+    if "combined_score" in row.keys() and program.combined_score != row["combined_score"]:
+        return False
+    if "public_metrics" in row.keys():
+        try:
+            expected_metrics = json.loads(row["public_metrics"]) if row["public_metrics"] else {}
+        except (TypeError, ValueError):
+            return False
+        if program.public_metrics != expected_metrics:
+            return False
+    return True
 
 
 class ContextSelectorStrategy(ABC):
