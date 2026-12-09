@@ -1,0 +1,55 @@
+{
+  "schema": "omega-v11-shinka-programdb-integration-v1",
+  "timestamp": "2026-12-09",
+  "source": {
+    "repository": "mojealterego/Omega-X-Evolution-",
+    "branch": "main",
+    "dbase_blob": "a9fa19dbdb439a913dc7fd9f36918185084e0295",
+    "parents_blob": "7b847d3d57c0516035ef91efacf54af7bd68b5f9",
+    "exact_method_slices": [
+      {
+        "method": "ProgramDatabase.sample",
+        "path": "shinka/database/dbase.py",
+        "lines": "1194-1307",
+        "git_blob": "ae4f94fdbac9d99bc954c4007a9e18f4d6df5671"
+      },
+      {
+        "method": "ProgramDatabase.sample_with_fix_mode",
+        "path": "shinka/database/dbase.py",
+        "lines": "1309-1512",
+        "git_blob": "affb19efa8e4375488273524dc7cb88356409e25"
+      }
+    ]
+  },
+  "committed_contract_test": {
+    "path": "tests/test_v11_shinka_programdb_contract.py",
+    "git_blob": "d92753ca9de5cd64159888c3a09f7e5a52f530d0",
+    "coverage": "5 selector strategies through a narrow ProgramDatabase caller adapter and one island-scoped FIX-mode scenario using the production programs/archive column contract"
+  },
+  "local_exact_source_replay": {
+    "path": "tests/test_v11_shinka_programdb_exact_source.py",
+    "git_blob": "fc55d2d3518ab84eda31031b14dd07e171b3fbca",
+    "sha256": "3957c9a4d7fc7424ea6c8c17281304008da9acdf6ff7cfed2df79ea26c063942",
+    "coverage": "The exact two ProgramDatabase method source slices above were compiled and executed from pinned source text against the production CombinedParentSelector. Deterministic adapters replace ProgramDatabase construction, island manager/sampler and CombinedContextSelector."
+  },
+  "local_verification": {
+    "python": "CPython 3.13.5",
+    "pytest": "9.0.2",
+    "numpy": "2.3.5",
+    "sqlite": "3.46.1",
+    "command": "python -m pytest -ra -o addopts='' tests/test_v11_checkout.py tests/test_v11_shinka_parent_integrity.py tests/test_v11_shinka_adversarial_sim.py tests/test_v11_shinka_parent_scale.py tests/test_v11_shinka_expected_identity.py tests/test_v11_shinka_programdb_contract.py tests/test_v11_shinka_programdb_exact_source.py",
+    "tests_passed": 561,
+    "tests_failed": 0,
+    "warnings": 1,
+    "warning_detail": "Expected duplicate ZIP-entry warning in the negative archive tampering test; the corresponding test passes.",
+    "duration_seconds": 1.11,
+    "compileall": "PASS"
+  },
+  "boundaries": [
+    "This is a focused local integration harness, not a complete ProgramDatabase construction/lifecycle run.",
+    "CombinedContextSelector is a deterministic empty-context stub; archive/top-k context sampling is not under test here.",
+    "The exact sample/sample_with_fix_mode method bodies are executed, but database construction, pool lifecycle, async runner integration and concurrent writer behavior are not.",
+    "The entire repository checkout and full repository regression remain unexecuted."
+  ],
+  "acceptance": "IN_PROGRESS"
+}
