@@ -1,6 +1,7 @@
 {
   "schema": "omega-v11-shinka-scale-evidence-v1",
   "timestamp": "2026-12-09",
+  "code_under_test_commit": "08fcf35b5ef6ee8ae549dabb6a071dc260cc0214",
   "environment": {
     "python": "CPython 3.13.5",
     "numpy": "2.3.5",
@@ -20,20 +21,20 @@
         "archived_correct_in_island": 117,
         "samples": 30,
         "old": {
-          "p50_ms": 0.879,
-          "p95_ms": 1,
-          "p99_ms": 1.065,
-          "mean_ms": 0.897,
+          "p50_ms": 0.893,
+          "p95_ms": 1.136,
+          "p99_ms": 1.183,
+          "mean_ms": 0.939,
           "python_peak_kib": 102
         },
         "new": {
-          "p50_ms": 0.238,
-          "p95_ms": 0.27,
-          "p99_ms": 0.274,
-          "mean_ms": 0.245,
+          "p50_ms": 0.24,
+          "p95_ms": 0.329,
+          "p99_ms": 0.381,
+          "mean_ms": 0.255,
           "python_peak_kib": 22.4
         },
-        "mean_latency_reduction_percent": 72.7,
+        "mean_latency_reduction_percent": 72.8,
         "python_peak_reduction_percent": 78
       },
       {
@@ -42,20 +43,20 @@
         "archived_correct_in_island": 1125,
         "samples": 30,
         "old": {
-          "p50_ms": 8.442,
-          "p95_ms": 9.533,
-          "p99_ms": 15.248,
-          "mean_ms": 8.848,
+          "p50_ms": 8.423,
+          "p95_ms": 9.15,
+          "p99_ms": 9.661,
+          "mean_ms": 8.549,
           "python_peak_kib": 952.7
         },
         "new": {
-          "p50_ms": 2.134,
-          "p95_ms": 2.37,
-          "p99_ms": 2.53,
-          "mean_ms": 2.171,
+          "p50_ms": 2.125,
+          "p95_ms": 2.52,
+          "p99_ms": 2.577,
+          "mean_ms": 2.188,
           "python_peak_kib": 225.8
         },
-        "mean_latency_reduction_percent": 75.5,
+        "mean_latency_reduction_percent": 74.4,
         "python_peak_reduction_percent": 76.3
       },
       {
@@ -64,20 +65,20 @@
         "archived_correct_in_island": 5625,
         "samples": 30,
         "old": {
-          "p50_ms": 46.153,
-          "p95_ms": 72.816,
-          "p99_ms": 101.541,
-          "mean_ms": 49.62,
+          "p50_ms": 46.488,
+          "p95_ms": 72.989,
+          "p99_ms": 101.891,
+          "mean_ms": 50.263,
           "python_peak_kib": 4873.1
         },
         "new": {
-          "p50_ms": 12.457,
-          "p95_ms": 16.317,
-          "p99_ms": 24.541,
-          "mean_ms": 13.169,
+          "p50_ms": 12.617,
+          "p95_ms": 14.681,
+          "p99_ms": 17.399,
+          "mean_ms": 13.009,
           "python_peak_kib": 1387.1
         },
-        "mean_latency_reduction_percent": 73.5,
+        "mean_latency_reduction_percent": 74.1,
         "python_peak_reduction_percent": 71.5
       },
       {
@@ -86,20 +87,20 @@
         "archived_correct_in_island": 11250,
         "samples": 15,
         "old": {
-          "p50_ms": 105.055,
-          "p95_ms": 145.198,
-          "p99_ms": 169.068,
-          "mean_ms": 111.138,
+          "p50_ms": 98.175,
+          "p95_ms": 116.265,
+          "p99_ms": 133.768,
+          "mean_ms": 101.013,
           "python_peak_kib": 9825.4
         },
         "new": {
-          "p50_ms": 28.868,
-          "p95_ms": 35.119,
-          "p99_ms": 38.511,
-          "mean_ms": 30.051,
+          "p50_ms": 27.091,
+          "p95_ms": 28.235,
+          "p99_ms": 28.623,
+          "mean_ms": 27.143,
           "python_peak_kib": 2917.6
         },
-        "mean_latency_reduction_percent": 73,
+        "mean_latency_reduction_percent": 73.1,
         "python_peak_reduction_percent": 70.3
       }
     ],
@@ -113,99 +114,99 @@
         "programs": 1000,
         "without": {
           "p50_ms": 0.238,
-          "p95_ms": 0.339,
-          "p99_ms": 0.416,
-          "mean_ms": 0.253
+          "p95_ms": 0.341,
+          "p99_ms": 0.478,
+          "mean_ms": 0.268
         },
         "with": {
-          "p50_ms": 0.221,
-          "p95_ms": 0.257,
-          "p99_ms": 0.262,
-          "mean_ms": 0.225
+          "p50_ms": 0.199,
+          "p95_ms": 0.265,
+          "p99_ms": 0.367,
+          "mean_ms": 0.216
         },
-        "p50_improvement_percent": 7.1
+        "p50_improvement_percent": 16.4
       },
       {
         "programs": 10000,
         "without": {
-          "p50_ms": 2.073,
-          "p95_ms": 2.368,
-          "p99_ms": 2.919,
-          "mean_ms": 2.15
+          "p50_ms": 2.07,
+          "p95_ms": 2.205,
+          "p99_ms": 2.282,
+          "mean_ms": 2.092
         },
         "with": {
-          "p50_ms": 1.786,
-          "p95_ms": 1.935,
-          "p99_ms": 2.014,
-          "mean_ms": 1.797
+          "p50_ms": 1.838,
+          "p95_ms": 3.671,
+          "p99_ms": 3.891,
+          "mean_ms": 2.049
         },
-        "p50_improvement_percent": 13.8
+        "p50_improvement_percent": 11.2
       },
       {
         "programs": 50000,
         "without": {
-          "p50_ms": 11.456,
-          "p95_ms": 15.192,
-          "p99_ms": 19.419,
-          "mean_ms": 12.09
+          "p50_ms": 11.54,
+          "p95_ms": 11.917,
+          "p99_ms": 12.249,
+          "mean_ms": 11.543
         },
         "with": {
-          "p50_ms": 9.906,
-          "p95_ms": 12.27,
-          "p99_ms": 13.776,
-          "mean_ms": 10.258
+          "p50_ms": 9.587,
+          "p95_ms": 11.447,
+          "p99_ms": 11.803,
+          "mean_ms": 9.847
         },
-        "p50_improvement_percent": 13.5
+        "p50_improvement_percent": 16.9
       },
       {
         "programs": 100000,
         "without": {
-          "p50_ms": 25.9,
-          "p95_ms": 35.509,
-          "p99_ms": 88.84,
-          "mean_ms": 29.626
+          "p50_ms": 25.463,
+          "p95_ms": 37.63,
+          "p99_ms": 68.44,
+          "mean_ms": 28.598
         },
         "with": {
-          "p50_ms": 20.021,
-          "p95_ms": 26.946,
-          "p99_ms": 59.086,
-          "mean_ms": 22.036
+          "p50_ms": 20.339,
+          "p95_ms": 22.956,
+          "p99_ms": 56.883,
+          "mean_ms": 22.22
         },
-        "p50_improvement_percent": 22.7
+        "p50_improvement_percent": 20.1
       }
     ],
     "query_plan": "EXPLAIN QUERY PLAN confirms the proposed covering index is used for island_idx and correct.",
     "file_backed_write": {
-      "settings": "journal_mode=DELETE, synchronous=FULL, one explicit transaction, 3 trials per case",
+      "settings": "journal_mode=DELETE, synchronous=FULL, one transaction, 3 trials per case",
       "results": [
         {
           "programs": 10000,
           "without": {
-            "median_insert_ms": 20.938,
+            "median_insert_ms": 23.43,
             "database_mib": 0.715
           },
           "with": {
-            "median_insert_ms": 25.815,
+            "median_insert_ms": 26.771,
             "database_mib": 0.969
           },
-          "insert_overhead_percent": 23.3,
+          "insert_overhead_percent": 14.3,
           "storage_overhead_percent": 35.5
         },
         {
           "programs": 100000,
           "without": {
-            "median_insert_ms": 236.234,
+            "median_insert_ms": 218.281,
             "database_mib": 7.273
           },
           "with": {
-            "median_insert_ms": 289.21,
+            "median_insert_ms": 279.21,
             "database_mib": 9.867
           },
-          "insert_overhead_percent": 22.4,
+          "insert_overhead_percent": 27.9,
           "storage_overhead_percent": 35.7
         }
       ]
     },
-    "decision": "Do not add the composite index by default: its 10k-100k p50 read gains did not justify the measured 22-23% bulk-write and 35-36% storage overhead."
+    "decision": "Do not add the composite index by default: its 11-20% p50 read gains did not justify the measured 14-28% bulk-write and 35-36% storage overhead."
   }
 }
