@@ -311,7 +311,9 @@ class ProgramDatabase:
         if db_path_str:
             db_file = Path(db_path_str).resolve()
             if not read_only:
-                # Robustness check for unclean shutdown with WAL
+                # Never discard SQLite recovery sidecars automatically. If the
+                # main file is empty while WAL/SHM files remain, the database is
+                # ambiguous and requires explicit recovery from a verified copy.
                 db_wal_file = Path(f"{db_file}-wal")
                 db_shm_file = Path(f"{db_file}-shm")
                 if (
@@ -319,15 +321,11 @@ class ProgramDatabase:
                     and db_file.stat().st_size == 0
                     and (db_wal_file.exists() or db_shm_file.exists())
                 ):
-                    logger.warning(
-                        f"Database file {db_file} is empty but WAL/SHM files "
-                        "exist. This may indicate an unclean shutdown. "
-                        "Removing WAL/SHM files to attempt recovery."
+                    raise sqlite3.DatabaseError(
+                        f"Database file {db_file} is empty while WAL/SHM sidecars "
+                        "exist; refusing to delete recovery data. Restore or "
+                        "recover the database from a verified backup before reopening."
                     )
-                    if db_wal_file.exists():
-                        db_wal_file.unlink()
-                    if db_shm_file.exists():
-                        db_shm_file.unlink()
                 db_file.parent.mkdir(parents=True, exist_ok=True)
                 self.conn = sqlite3.connect(str(db_file), timeout=60.0)
                 logger.debug(f"Connected to SQLite database: {db_file}")
