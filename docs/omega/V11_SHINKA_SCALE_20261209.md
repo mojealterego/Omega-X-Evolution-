@@ -60,6 +60,11 @@ An exploratory pre-change run on the prior local working mirror recorded mean pe
 
 The implementation still fetches and sorts the candidate metadata set, so work and memory grow with archive size. It removes per-candidate Program materialization and repeated validation lookups; it does not make selection O(1).
 
+## Composite-index trade-off
+
+A second experiment evaluated a composite `(island_idx, correct, combined_score DESC, id)` index against the existing `idx_programs_island_idx`. The query planner used the composite index as a covering index. In the complete in-memory selector, p50 improved from 4.554 to 3.876 ms at 10,000 rows (14.9%) and from 23.405 to 19.823 ms at 50,000 rows (15.3%). In a separate file-backed 100,000-row write fixture, creating and maintaining that index increased initial bulk-load time from 230.5 to 270.3 ms (+17.3%) and database size from 6.97 to 9.46 MiB (+35.7%). The index was **not** added: the measured read gain did not justify the default write/storage cost for this release. The selector continues to use the existing schema and indexes.
+
+
 ## Security and correctness boundaries
 
 - Normal evolution still requires a currently correct parent in the requested island.
