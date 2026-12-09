@@ -1,0 +1,199 @@
+"""Integration tests for Shinka context inspiration and async sampling paths."""
+import asyncio
+import sqlite3
+from types import SimpleNamespace
+
+import pytest
+
+from shinka.database import dbase as dbase_module
+from shinka.database.async_dbase import AsyncProgramDatabase
+from shinka.database.inspirations import CombinedContextSelector
+
+
+def _program(conn, pid):
+    row = conn.execute("SELECT * FROM programs WHERE id=?", (pid,)).fetchone()
+    if row is None:
+        return None
+    return SimpleNamespace(
+        id=row["id"], correct=bool(row["correct"]), island_idx=row["island_idx"],
+        generation=row["generation"], combined_score=row["combined_score"],
+        public_metrics={},
+    )
+
+
+def _context_db():
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    conn.executescript("""
+        CREATE TABLE programs(
+            id TEXT PRIMARY KEY, correct INTEGER, island_idx INTEGER,
+            generation INTEGER, combined_score REAL, public_metrics TEXT
+        );
+        CREATE TABLE archive(program_id TEXT PRIMARY KEY);
+    """)
+    records = [
+        ("parent", 1, 0, 0, 1.0, "{}"),
+        ("best-local", 1, 0, 1, 100.0, "{}"),
+        ("elite-a", 1, 0, 2, 90.0, "{}"),
+        ("elite-b", 1, 0, 3, 80.0, "{}"),
+        ("elite-c", 1, 0, 4, 70.0, "{}"),
+        ("global-best", 1, 1, 1, 1000.0, "{}"),
+        ("wrong-local", 0, 0, 99, 500.0, "{}"),
+        ("wrong-global", 0, 1, 99, 2000.0, "{}"),
+    ]
+    conn.executemany("INSERT INTO programs VALUES (?,?,?,?,?,?)", records)
+    conn.executemany(
+        "INSERT INTO archive VALUES (?)",
+        [(row[0],) for row in records if row[0] != "parent"],
+    )
+    conn.commit()
+    return conn
+
+
+def _selector(conn, *, separate, archive_size=100):
+    config = SimpleNamespace(
+        elite_selection_ratio=0.34,
+        archive_size=archive_size,
+        enforce_island_separation=separate,
+    )
+    return CombinedContextSelector(
+        cursor=conn.cursor(),
+        conn=conn,
+        config=config,
+        get_program_func=lambda pid: _program(conn, pid),
+        best_program_id="best-local",
+        get_island_idx_func=lambda pid: conn.execute(
+            "SELECT island_idx FROM programs WHERE id=?", (pid,)
+        ).fetchone()["island_idx"],
+        program_from_row_func=lambda row: SimpleNamespace(
+            id=row["id"], correct=bool(row["correct"]), island_idx=row["island_idx"],
+            generation=row["generation"], combined_score=row["combined_score"],
+            public_metrics={},
+        ),
+    )
+
+
+def test_context_separation_excludes_foreign_incorrect_parent_and_duplicates():
+    conn = _context_db()
+    try:
+        archive, topk = _selector(conn, separate=True).sample_context(
+            _program(conn, "parent"), num_archive=3, num_topk=2
+        )
+        combined = archive + topk
+        ids = [program.id for program in combined]
+        assert len(archive) == 3
+        assert len(topk) == 1
+        assert len(ids) == len(set(ids))
+        assert "parent" not in ids
+        assert "global-best" not in ids
+        assert "wrong-local" not in ids
+        assert "wrong-global" not in ids
+        assert all(program.correct and program.island_idx == 0 for program in combined)
+    finally:
+        conn.close()
+
+
+def test_context_global_fallback_is_disabled_by_island_separation():
+    conn = _context_db()
+    try:
+        archive, _ = _selector(conn, separate=True).sample_context(
+            _program(conn, "parent"), num_archive=8, num_topk=0
+        )
+        assert all(program.island_idx == 0 for program in archive)
+        assert all(program.correct for program in archive)
+    finally:
+        conn.close()
+
+
+def test_context_global_fallback_is_available_when_separation_is_disabled():
+    conn = _context_db()
+    try:
+        archive, _ = _selector(conn, separate=False).sample_context(
+            _program(conn, "parent"), num_archive=8, num_topk=0
+        )
+        assert any(program.island_idx == 1 for program in archive)
+        assert all(program.correct for program in archive)
+        assert len({program.id for program in archive}) == len(archive)
+    finally:
+        conn.close()
+
+
+class _StubProgramDatabase:
+    instances = []
+    ordinary_result = ("parent", ["archive"], ["topk"])
+    fix_result = ("bad-parent", [], [], True)
+    fail_ordinary = False
+
+    def __init__(self, config, read_only=False):
+        assert read_only is True
+        self.config = config
+        self.display_console = None
+        self.closed = False
+        self.instances.append(self)
+
+    def set_display_console(self, console):
+        self.display_console = console
+
+    def sample(self, **kwargs):
+        if self.fail_ordinary:
+            raise RuntimeError("controlled ProgramDatabase.sample failure")
+        self.last_kwargs = kwargs
+        return self.ordinary_result
+
+    def sample_with_fix_mode(self, **kwargs):
+        self.last_kwargs = kwargs
+        return self.fix_result
+
+    def close(self):
+        self.closed = True
+
+
+def _async_adapter():
+    sync_db = SimpleNamespace(config=object(), display_console="console")
+    return AsyncProgramDatabase(sync_db, max_workers=2)
+
+
+def test_async_sampling_methods_run_in_worker_and_close_readonly_handles(monkeypatch):
+    _StubProgramDatabase.instances = []
+    _StubProgramDatabase.fail_ordinary = False
+    monkeypatch.setattr(dbase_module, "ProgramDatabase", _StubProgramDatabase)
+    adapter = _async_adapter()
+    try:
+        async def run():
+            ordinary = await adapter.sample_async(
+                target_generation=12, novelty_attempt=2, max_novelty_attempts=5,
+                resample_attempt=1, max_resample_attempts=3,
+            )
+            fix = await adapter.sample_with_fix_mode_async(
+                target_generation=13, novelty_attempt=3, max_novelty_attempts=6,
+                resample_attempt=2, max_resample_attempts=4,
+            )
+            return ordinary, fix
+
+        ordinary, fix = asyncio.run(run())
+        assert ordinary == _StubProgramDatabase.ordinary_result
+        assert fix == _StubProgramDatabase.fix_result
+        assert len(_StubProgramDatabase.instances) == 2
+        assert all(instance.closed for instance in _StubProgramDatabase.instances)
+        assert all(instance.display_console == "console"
+                   for instance in _StubProgramDatabase.instances)
+    finally:
+        adapter.executor.shutdown(wait=True)
+
+
+def test_async_sampling_propagates_errors_and_still_closes_worker_database(monkeypatch):
+    _StubProgramDatabase.instances = []
+    _StubProgramDatabase.fail_ordinary = True
+    monkeypatch.setattr(dbase_module, "ProgramDatabase", _StubProgramDatabase)
+    adapter = _async_adapter()
+    try:
+        async def run():
+            with pytest.raises(RuntimeError, match="controlled ProgramDatabase.sample"):
+                await adapter.sample_async()
+
+        asyncio.run(run())
+        assert len(_StubProgramDatabase.instances) == 1
+        assert _StubProgramDatabase.instances[0].closed
+    finally:
+        adapter.executor.shutdown(wait=True)
+        _StubProgramDatabase.fail_ordinary = False
