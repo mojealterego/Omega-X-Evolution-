@@ -113,136 +113,114 @@ class ParentSamplingStrategy(ABC):
 class PowerLawSamplingStrategy(ParentSamplingStrategy):
     """Power law sampling strategy for parent selection."""
 
+    def _sample_eligible_row(self, rows: list, alpha: float) -> Any:
+        """Load only sampled candidates and recheck them against SQLite."""
+        candidates = sorted(
+            rows, key=lambda row: row["combined_score"] or 0.0, reverse=True
+        )
+        while candidates:
+            index = sample_with_powerlaw(candidates, alpha)
+            row = candidates.pop(index)
+            program = self.get_program(row["id"])
+            if (
+                program is not None
+                and program.id == row["id"]
+                and bool(program.correct) == bool(row["correct"])
+                and program.island_idx == row["island_idx"]
+                and (self.island_idx is None or row["island_idx"] == self.island_idx)
+                and (program.combined_score or 0.0) == (row["combined_score"] or 0.0)
+                and _eligible_parent(self.cursor, program, self.island_idx)
+            ):
+                return program
+        return None
+
     def sample_parent(self) -> Any:
         if not hasattr(self.config, "exploitation_ratio"):
             raise ConnectionError("DB/config issue for parent sampling.")
 
-        # Try to sample from archive first, with fallbacks if empty
+        # First use the archive, restricted by the authoritative SQLite row.
         if self.island_idx is not None:
             self.cursor.execute(
-                """SELECT a.program_id FROM archive a
+                """SELECT p.id, p.correct, p.island_idx, p.combined_score
+                   FROM archive a
                    JOIN programs p ON a.program_id = p.id
                    WHERE p.correct = 1 AND p.island_idx = ?""",
                 (self.island_idx,),
             )
         else:
-            self.cursor.execute("SELECT a.program_id FROM archive a JOIN programs p "
-                                "ON a.program_id = p.id WHERE p.correct = 1")
+            self.cursor.execute(
+                """SELECT p.id, p.correct, p.island_idx, p.combined_score
+                   FROM archive a
+                   JOIN programs p ON a.program_id = p.id
+                   WHERE p.correct = 1"""
+            )
 
         archived_rows = self.cursor.fetchall()
-
-        # Try to sample from archive first
+        alpha = getattr(self.config, "exploitation_alpha", 1.0)
         if archived_rows:
-            archived_program_ids = [row["program_id"] for row in archived_rows]
-
-            # Fetch Program objects
-            archived_programs = []
-            for prog_id in archived_program_ids:
-                prog = self.get_program(prog_id)
-                if _eligible_parent(self.cursor, prog, self.island_idx):
-                    archived_programs.append(prog)
-
-            if archived_programs:
-                # Sort by combined_score descending (best first)
-                archived_programs.sort(
-                    key=lambda p: p.combined_score or 0.0, reverse=True
-                )
+            selected = self._sample_eligible_row(archived_rows, alpha)
+            if selected is not None:
                 logger.info(
-                    f"Island {self.island_idx} => Archived program "
-                    f"scores: {[p.combined_score for p in archived_programs]}"
+                    "Power law: Sampled from archive: %s (Gen: %s, Score: %.4f, Island: %s)",
+                    selected.id,
+                    selected.generation,
+                    selected.combined_score or 0.0,
+                    selected.island_idx,
                 )
+                return selected
 
-                alpha = getattr(self.config, "exploitation_alpha", 1.0)
-                sampled_idx = sample_with_powerlaw(archived_programs, alpha)
-                selected_prog = archived_programs[sampled_idx]
-
-                logger.info(
-                    f"Power law: Sampled from archive: {selected_prog.id} "
-                    f"(Gen: {selected_prog.generation}, "
-                    f"Score: {selected_prog.combined_score or 0.0:.4f}, "
-                    f"Island: {selected_prog.island_idx})"
-                )
-                return selected_prog
-
-        # Fallback: Sample from all correct programs with power law
         logger.warning(
-            f"No archived programs available (island {self.island_idx}). "
-            f"Falling back to all correct programs."
+            "No eligible archived programs available (island %s). "
+            "Falling back to all correct programs.",
+            self.island_idx,
         )
-
         if self.island_idx is not None:
             self.cursor.execute(
-                """SELECT p.id FROM programs p
-                   WHERE p.correct = 1 AND p.island_idx = ?
-                   ORDER BY p.combined_score DESC""",
+                """SELECT id, correct, island_idx, combined_score FROM programs
+                   WHERE correct = 1 AND island_idx = ?
+                   ORDER BY combined_score DESC""",
                 (self.island_idx,),
             )
         else:
             self.cursor.execute(
-                """SELECT p.id FROM programs p
-                   WHERE p.correct = 1
-                   ORDER BY p.combined_score DESC"""
+                """SELECT id, correct, island_idx, combined_score FROM programs
+                   WHERE correct = 1 ORDER BY combined_score DESC"""
             )
 
         correct_rows = self.cursor.fetchall()
         if correct_rows:
-            correct_program_ids = [row["id"] for row in correct_rows]
-            correct_programs = []
-            for prog_id in correct_program_ids:
-                prog = self.get_program(prog_id)
-                if prog:
-                    correct_programs.append(prog)
-
-            if correct_programs:
-                alpha = getattr(self.config, "exploitation_alpha", 1.0)
-                sampled_idx = sample_with_powerlaw(correct_programs, alpha)
-                selected_prog = correct_programs[sampled_idx]
-
+            selected = self._sample_eligible_row(correct_rows, alpha)
+            if selected is not None:
                 logger.info(
-                    f"Power law fallback: Sampled from all correct: "
-                    f"{selected_prog.id} (Gen: {selected_prog.generation}, "
-                    f"Score: {selected_prog.combined_score or 0.0:.4f}, "
-                    f"Island: {selected_prog.island_idx})"
+                    "Power law fallback: Sampled from all correct: %s (Gen: %s, Score: %.4f, Island: %s)",
+                    selected.id,
+                    selected.generation,
+                    selected.combined_score or 0.0,
+                    selected.island_idx,
                 )
-                return selected_prog
+                return selected
 
-        # Final fallback: best program or random correct
         if self.best_program_id:
-            best_prog = self.get_program(self.best_program_id)
-            if (
-                best_prog
-                and best_prog.correct
-                and (self.island_idx is None or best_prog.island_idx == self.island_idx)
-            ):
-                logger.info(f"Power law: Using best program {self.best_program_id}")
-                return best_prog
+            best_program = self.get_program(self.best_program_id)
+            if _eligible_parent(self.cursor, best_program, self.island_idx):
+                return best_program
 
-        # Last resort: any correct program
         if self.island_idx is not None:
             self.cursor.execute(
                 """SELECT id FROM programs
                    WHERE correct = 1 AND island_idx = ?
-                   ORDER BY RANDOM() LIMIT 1""",
+                   ORDER BY combined_score DESC, id ASC LIMIT 1""",
                 (self.island_idx,),
             )
         else:
             self.cursor.execute(
                 """SELECT id FROM programs WHERE correct = 1
-                   ORDER BY RANDOM() LIMIT 1"""
+                   ORDER BY combined_score DESC, id ASC LIMIT 1"""
             )
         row = self.cursor.fetchone()
-        if row:
-            prog = self.get_program(row["id"])
-            if prog:
-                logger.info(
-                    f"Power law: Final fallback to random correct program: {prog.id}"
-                )
-                return prog
-
-        logger.warning(
-            "No parent found, database may be empty or no correct "
-            "programs in specified island."
-        )
+        fallback = self.get_program(row["id"]) if row else None
+        if _eligible_parent(self.cursor, fallback, self.island_idx):
+            return fallback
         return None
 
 
