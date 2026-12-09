@@ -63,3 +63,22 @@ Bounded local SQL simulation: the legacy schema migration order and duplicate-in
 
 Execution boundary: the seven new pytest cases have not yet been run against the complete current checkout. The current environment has no `shinka` checkout/import and cannot resolve or connect to GitHub; the GDP local executor is not authenticated. Therefore the production fix and test sources are verified as committed Git objects, but PDB-C01–PDB-C10 remain open pending execution of these tests and the remaining read-only, migration-failure, fault-injection, and concurrent-writer cases in a complete checkout. v11 remains IN_PROGRESS.
 
+
+
+## 2026-12-09 follow-up — fail-closed handling of WAL/SHM sidecars
+
+A second data-integrity defect was found in both Shinka database constructors. When the main SQLite file existed but had size zero while `-wal` or `-shm` remained, both constructors automatically unlinked those sidecars and then opened/created the database. That behavior could discard the remaining recovery material and allow a fresh empty schema to hide the failure.
+
+Both constructors now fail closed before opening the database and preserve all files:
+- `shinka/database/dbase.py`: commit `f5916307602e41a6cca2fc7fa0b5555a80123268`, blob `3479474596768bd13ad82a03ae843f607d6fbe3c`.
+- `shinka/database/prompt_dbase.py`: commit `9f904996d36587a1964c12679c2fb8d14bf8328a`, blob `92caaa35af37c182e7e146e206fbb0385388c9e2`.
+- Behavior: raise `sqlite3.DatabaseError` on an empty main file with either sidecar present; do not unlink WAL/SHM and do not silently initialize a fresh database.
+
+Regression cases were added for both constructors in `tests/test_v11_programdatabase_lifecycle.py`:
+- Abruptly terminate a child process after a committed WAL transaction with automatic checkpointing disabled.
+- Preserve the resulting WAL/SHM sidecars, truncate the main file to simulate an interrupted/corrupt main-file write, then assert the constructor fails closed and leaves the sidecar bytes unchanged.
+- Test file commit `dcd8b009179b25dfad5473397901cca27758de4f`; import correction commit `41820b46d4dec5190b7ca8a5945c226ab6bc5be3`; current test blob `93497226805b14b35d230c8bd18f8e44ff0eb1d7`.
+
+A local SQLite fault simulation used an actual child-process exit with an uncheckpointed WAL: the resulting files were 0-byte main DB after explicit truncation, 20,632-byte WAL and 32,768-byte SHM. The exact fail-closed precondition preserved both sidecar byte sequences (PASS). A regular SQLite open could not reconstruct the truncated main database and reported `OperationalError`, which is why the safe behavior is to stop and retain evidence rather than claim automatic recovery.
+
+The two new pytest constructor cases remain unexecuted against a complete current checkout. The SQL fault simulation is not a substitute for those tests. PDB-C03 implementation is corrected, but its integration acceptance remains OPEN until pytest runs against the real `ProgramDatabase` and `SystemPromptDatabase` classes. PDB-C01–C10 and v11 remain IN_PROGRESS.
