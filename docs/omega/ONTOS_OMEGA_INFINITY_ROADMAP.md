@@ -42,6 +42,8 @@ Uzupełnienie 2026-12-02: [niezależny audyt zwycięzców v11](V11_MEASURED_AUDI
 
 Uzupełnienie 2026-12-02: [naprawa kwalifikacji rodziców Shinka](V11_SHINKA_PARENT_INTEGRITY_20261202.md). Odzyskano cały produkcyjny parents.py zgodny z Git. RED: 12 niezaliczonych testów i 6 zaliczonych; GREEN: 18/18 PASS. Naprawiono selekcję błędnych i obcych rodziców, walidację metadanych beam oraz deterministyczny fallback. Natywne testy selektora na SQLite; nie pełny Shinka ani regresja całego repozytorium. v11 IN_PROGRESS; późniejsze punkty WAIT.
 
+Uzupełnienie 2026-12-09: [Shinka selector scale hardening](V11_SHINKA_SCALE_20261209.md). Power-law sampling ograniczono do materializacji wybranego kandydata, z kontrolą migawki i ponowną walidacją bieżącego wiersza SQLite. Dodano 500 deterministycznych scenariuszy adversarialnych (5 strategii × 100 seedów) oraz 3 testy skali/race; lokalny wycinek: 541/541 PASS, compileall PASS. Pomiar in-memory SQLite (10 000 rekordów): p50 15,080 ms, p95 15,868 ms, p99 16,128 ms; wynik diagnostyczny, nie produkcyjny. Blok produkcyjnej klasy PowerLawSamplingStrategy zweryfikowany bajtowo jako identyczny z lokalnym blokiem testowym; pełny moduł i pełny checkout repo nie zostały odzyskane. v11 nadal IN_PROGRESS; pełna regresja repo i pozostałe pełne porównania nazwanych systemów RSI nadal otwarte.
+
 | Kolejność istniejących zobowiązań | Stan wykonawczy |
 |---|---|
 | Rejestr v1–v10 (wyłącznie nierozliczone obowiązkowe kryteria) | Zachować udowodnione odbiory; wcześniejszy ujawniony brak ma pierwszeństwo |
