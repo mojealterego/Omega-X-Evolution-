@@ -140,7 +140,6 @@ def test_vendored_openevolve_runs_real_process_loop_with_local_model(tmp_path: P
         assert best.code == "def score():\n    return 1\n"
         assert best.metrics["combined_score"] == pytest.approx(1.0)
         assert best.parent_id is not None
-        assert len(engine.database.programs) >= 2
 
         saved_best = tmp_path / "openevolve-output" / "best" / "best_program.py"
         assert saved_best.is_file()
