@@ -1,0 +1,333 @@
+{
+  "schema": "omega-v11-upstream-source-pin-v1",
+  "project": "OpenEvolve",
+  "upstream_repository": "https://github.com/algorithmicsuperintelligence/openevolve",
+  "upstream_commit": "c888f9b4c8505d3694a1ca8907b5fcbeb1e1bdb7",
+  "license": "Apache-2.0",
+  "license_path_in_omega_repo": "third_party/openevolve/LICENSE",
+  "license_git_blob_sha1": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+  "source_file_count": 64,
+  "source_bytes": 619634,
+  "files": [
+    {
+      "path": "openevolve/__init__.py",
+      "git_blob_sha1": "947b2fa4f0cef754b2283d2748ac2b427338e33d",
+      "size_bytes": 723
+    },
+    {
+      "path": "openevolve/_version.py",
+      "git_blob_sha1": "335136d1aa6cad0effec71b2545b0d21f2664bbf",
+      "size_bytes": 73
+    },
+    {
+      "path": "openevolve/api.py",
+      "git_blob_sha1": "324f6621fbb78353e6fe30a04c05c77d791d9638",
+      "size_bytes": 21325
+    },
+    {
+      "path": "openevolve/cli.py",
+      "git_blob_sha1": "091acebce66366ef135cdd6b5902c5337dae2ae2",
+      "size_bytes": 8543
+    },
+    {
+      "path": "openevolve/coevolution.py",
+      "git_blob_sha1": "c25413b67d4ebd621d5072d16ba2283743357388",
+      "size_bytes": 13157
+    },
+    {
+      "path": "openevolve/compat/__init__.py",
+      "git_blob_sha1": "6a10159f1f9efa2f986dcf56f9caf6d3df50ef50",
+      "size_bytes": 70
+    },
+    {
+      "path": "openevolve/compat/alpha_evolve/__init__.py",
+      "git_blob_sha1": "e09f0bff47df79718d2fb802a3d1107847c0ae71",
+      "size_bytes": 400
+    },
+    {
+      "path": "openevolve/compat/alpha_evolve/client.py",
+      "git_blob_sha1": "5f81b8593ef96c780f69f01d8710c320dc8e73f8",
+      "size_bytes": 3162
+    },
+    {
+      "path": "openevolve/compat/alpha_evolve/controller.py",
+      "git_blob_sha1": "72eae0ed3de96b0813b1f79e2ad5b244e9974331",
+      "size_bytes": 1457
+    },
+    {
+      "path": "openevolve/compat/alpha_evolve/experiment.py",
+      "git_blob_sha1": "df6d4082607d45ce55b315f9d874c27464e90704",
+      "size_bytes": 9249
+    },
+    {
+      "path": "openevolve/compat/alpha_evolve/imports.py",
+      "git_blob_sha1": "ce1af57ce5b759b612dbdfe2f1a8643adb58b95f",
+      "size_bytes": 3913
+    },
+    {
+      "path": "openevolve/compat/alpha_evolve/models.py",
+      "git_blob_sha1": "36f458159713934e85f924f9999f44ddfe866229",
+      "size_bytes": 1331
+    },
+    {
+      "path": "openevolve/compat/alpha_evolve/visualization.py",
+      "git_blob_sha1": "76364c97140de0f8c45aee3860d3a033989012f3",
+      "size_bytes": 1054
+    },
+    {
+      "path": "openevolve/compat/alphaevolve_bundle.py",
+      "git_blob_sha1": "f3625113fd58242e62e0bb1ac7d50c29c8758205",
+      "size_bytes": 15397
+    },
+    {
+      "path": "openevolve/compat/alphaevolve_env.py",
+      "git_blob_sha1": "7f3255e9519b06e183dafd25e099b61eba05b473",
+      "size_bytes": 5622
+    },
+    {
+      "path": "openevolve/compat/alphaevolve_export.py",
+      "git_blob_sha1": "40144143a6843cb587d8082fb178124091dd568f",
+      "size_bytes": 7350
+    },
+    {
+      "path": "openevolve/compat/alphaevolve_launch.py",
+      "git_blob_sha1": "ef21c836b04dfeb5daba73baa45b1c4055f3dc6d",
+      "size_bytes": 10818
+    },
+    {
+      "path": "openevolve/compat/alphaevolve_reverse.py",
+      "git_blob_sha1": "af35f503fd2e23afbd6dc4e9947a379b7ee46002",
+      "size_bytes": 7066
+    },
+    {
+      "path": "openevolve/compat/alphaevolve.py",
+      "git_blob_sha1": "8dbb03807bd0fa37f9759913cfe900a4f25dcd78",
+      "size_bytes": 10571
+    },
+    {
+      "path": "openevolve/config.py",
+      "git_blob_sha1": "7bafc7c5296ebcd42bd262ad47aef7b4898fae4a",
+      "size_bytes": 25484
+    },
+    {
+      "path": "openevolve/controller.py",
+      "git_blob_sha1": "098db99e318b2b4c988b6d68eb7424daf4b3692e",
+      "size_bytes": 31443
+    },
+    {
+      "path": "openevolve/database.py",
+      "git_blob_sha1": "2c34b0754828e3a80f2d50023d6e0c7766e3e9d8",
+      "size_bytes": 120553
+    },
+    {
+      "path": "openevolve/embedding.py",
+      "git_blob_sha1": "b7e494de28c6cf2285164b72781e87f40ca828c5",
+      "size_bytes": 4245
+    },
+    {
+      "path": "openevolve/evaluation_result.py",
+      "git_blob_sha1": "cdc355539e13547201cdb56cb1cb5cea4fdc7648",
+      "size_bytes": 2233
+    },
+    {
+      "path": "openevolve/evaluator.py",
+      "git_blob_sha1": "d5e9692d239751c7ef130f47c671954d6975ee2f",
+      "size_bytes": 46652
+    },
+    {
+      "path": "openevolve/evolution_trace.py",
+      "git_blob_sha1": "50f71dc32d3c46ab691b0abf67de0e3cd941c6ba",
+      "size_bytes": 25380
+    },
+    {
+      "path": "openevolve/llm/__init__.py",
+      "git_blob_sha1": "8cc00b8cd7836fe426ad05528c790d29827defd2",
+      "size_bytes": 656
+    },
+    {
+      "path": "openevolve/llm/base.py",
+      "git_blob_sha1": "1cbf436e95845a30fff030a9dda2420cf9a69e50",
+      "size_bytes": 560
+    },
+    {
+      "path": "openevolve/llm/claude_code.py",
+      "git_blob_sha1": "6759f85105091badcc4a4dfe70f7a5cb2355938d",
+      "size_bytes": 5264
+    },
+    {
+      "path": "openevolve/llm/codex_app_server.py",
+      "git_blob_sha1": "773fe4683a9f2a4d3d20dad7b15a76a6cddb37a9",
+      "size_bytes": 16120
+    },
+    {
+      "path": "openevolve/llm/copilot_cli.py",
+      "git_blob_sha1": "53ebd806ab1027c4c3222ce09b96d07c85e02d2d",
+      "size_bytes": 6582
+    },
+    {
+      "path": "openevolve/llm/ensemble.py",
+      "git_blob_sha1": "375c69003a2581756589fe39b776a3f569714291",
+      "size_bytes": 9069
+    },
+    {
+      "path": "openevolve/llm/openai.py",
+      "git_blob_sha1": "0ea28f5d76c626dfdcd6b10a09eba6eae3c1f57e",
+      "size_bytes": 19179
+    },
+    {
+      "path": "openevolve/novelty_judge.py",
+      "git_blob_sha1": "9075607b24e26c9c4ccd5ae14d11ff91bf0e0f9a",
+      "size_bytes": 1676
+    },
+    {
+      "path": "openevolve/population.py",
+      "git_blob_sha1": "3ca52dace5557b9b520dee152c890f61c5ec62c8",
+      "size_bytes": 2109
+    },
+    {
+      "path": "openevolve/process_parallel.py",
+      "git_blob_sha1": "69d8b5a0285d412141ecddad58dca771daa88e03",
+      "size_bytes": 59154
+    },
+    {
+      "path": "openevolve/prompt/__init__.py",
+      "git_blob_sha1": "725577bfd83d62baf30709b11836afb0c0f7dd5d",
+      "size_bytes": 194
+    },
+    {
+      "path": "openevolve/prompt/sampler.py",
+      "git_blob_sha1": "4f29eaa48d45131aa802cee2a2fd2e74a40efb24",
+      "size_bytes": 33455
+    },
+    {
+      "path": "openevolve/prompt/templates.py",
+      "git_blob_sha1": "de872f3b6d84795a15488c610cd776a5b56a4d21",
+      "size_bytes": 7339
+    },
+    {
+      "path": "openevolve/prompts/defaults/diff_user.txt",
+      "git_blob_sha1": "d7ac189dd36477d25f79fc515128eaf531d3138f",
+      "size_bytes": 1282
+    },
+    {
+      "path": "openevolve/prompts/defaults/evaluation.txt",
+      "git_blob_sha1": "e9c9dd2406dc11d3c5a45b5af4335eb7376bf22c",
+      "size_bytes": 626
+    },
+    {
+      "path": "openevolve/prompts/defaults/evaluator_system_message.txt",
+      "git_blob_sha1": "e85320fe1c1fa7279c566bfdb7e8051b5e6dcf61",
+      "size_bytes": 105
+    },
+    {
+      "path": "openevolve/prompts/defaults/evolution_history.txt",
+      "git_blob_sha1": "aa55226e47d21c6141c850daa93faa313cf14dd5",
+      "size_bytes": 109
+    },
+    {
+      "path": "openevolve/prompts/defaults/fragments.json",
+      "git_blob_sha1": "0ecfba065b65189a1aacc5906be954b621acfb45",
+      "size_bytes": 2619
+    },
+    {
+      "path": "openevolve/prompts/defaults/full_rewrite_user.txt",
+      "git_blob_sha1": "324931e45efe1a6de0ff3e11dd67006bd85c66f7",
+      "size_bytes": 700
+    },
+    {
+      "path": "openevolve/prompts/defaults/inspiration_program.txt",
+      "git_blob_sha1": "77b3c47905f19814fcf52062123bb8d5f907c48e",
+      "size_bytes": 142
+    },
+    {
+      "path": "openevolve/prompts/defaults/inspirations_section.txt",
+      "git_blob_sha1": "da6adf43e4c7b5c422b0e82abea641f3f81054f5",
+      "size_bytes": 143
+    },
+    {
+      "path": "openevolve/prompts/defaults/previous_attempt.txt",
+      "git_blob_sha1": "3d944c148263795af7a6f869e7f2674d7bbe7f9f",
+      "size_bytes": 95
+    },
+    {
+      "path": "openevolve/prompts/defaults/system_message_changes_description.txt",
+      "git_blob_sha1": "12fc3d5bee2ec19c91c2d4b22b30d4a6fa70943d",
+      "size_bytes": 502
+    },
+    {
+      "path": "openevolve/prompts/defaults/system_message_with_changes_description.txt",
+      "git_blob_sha1": "f3d59015d8a02f3fcbf3c407d80643faea0110fe",
+      "size_bytes": 54
+    },
+    {
+      "path": "openevolve/prompts/defaults/system_message.txt",
+      "git_blob_sha1": "65f2a589a7eb104d42148be137d4caa6096049ca",
+      "size_bytes": 288
+    },
+    {
+      "path": "openevolve/prompts/defaults/top_program.txt",
+      "git_blob_sha1": "34764292e2ecc725910c9ad1fa13c4c054a62cc4",
+      "size_bytes": 110
+    },
+    {
+      "path": "openevolve/prompts/defaults/user_message_with_changes_description.txt",
+      "git_blob_sha1": "561ec671286d856a97bc68f53278cde1e2b6800a",
+      "size_bytes": 216
+    },
+    {
+      "path": "openevolve/selection.py",
+      "git_blob_sha1": "c48e04bee29571b880312afae3f51e683b6b6449",
+      "size_bytes": 643
+    },
+    {
+      "path": "openevolve/test_regional_endpoint.py",
+      "git_blob_sha1": "d813819e87ff432cc6b86da07b456dc55799905e",
+      "size_bytes": 3530
+    },
+    {
+      "path": "openevolve/utils/__init__.py",
+      "git_blob_sha1": "89a4a1b621137870fe5255e64783d4771aa4c6ce",
+      "size_bytes": 964
+    },
+    {
+      "path": "openevolve/utils/async_utils.py",
+      "git_blob_sha1": "ded1fed65743556ec36a38b0f8613f430de1e046",
+      "size_bytes": 6808
+    },
+    {
+      "path": "openevolve/utils/code_utils.py",
+      "git_blob_sha1": "8ca4cd0f0a961570b13a30101abc7e23d70bf046",
+      "size_bytes": 15618
+    },
+    {
+      "path": "openevolve/utils/format_utils.py",
+      "git_blob_sha1": "66926423fd6a8e6ac6abe35570633f63b9aecf28",
+      "size_bytes": 2402
+    },
+    {
+      "path": "openevolve/utils/logging_utils.py",
+      "git_blob_sha1": "48b349ba0fd4b78b4b4070023286e9821eb6867e",
+      "size_bytes": 5307
+    },
+    {
+      "path": "openevolve/utils/metrics_utils.py",
+      "git_blob_sha1": "e533f3f30d2067bfc6154b6713090369d8e72769",
+      "size_bytes": 9895
+    },
+    {
+      "path": "openevolve/utils/trace_export_utils.py",
+      "git_blob_sha1": "967f82d71fdb6685710c225e927084b1e14001be",
+      "size_bytes": 12693
+    },
+    {
+      "path": "pyproject.toml",
+      "git_blob_sha1": "5eef414b43235dc37a8380789464783ba1e933ac",
+      "size_bytes": 1571
+    },
+    {
+      "path": "README.md",
+      "git_blob_sha1": "a3d6125281f536dabb7b570d4952f38f7e9eb97f",
+      "size_bytes": 14584
+    }
+  ]
+}
