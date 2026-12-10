@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import runpy
+import signal
 import sys
 from pathlib import Path
 from typing import Any
@@ -134,6 +135,8 @@ def test_vendored_openevolve_runs_real_process_loop_with_local_model(tmp_path: P
         config=config,
         output_dir=str(tmp_path / "openevolve-output"),
     )
+    original_sigint = signal.getsignal(signal.SIGINT)
+    original_sigterm = signal.getsignal(signal.SIGTERM)
     try:
         best = asyncio.run(engine.run(iterations=1))
         assert best is not None
@@ -145,4 +148,6 @@ def test_vendored_openevolve_runs_real_process_loop_with_local_model(tmp_path: P
         assert saved_best.is_file()
         assert saved_best.read_text(encoding="utf-8") == best.code
     finally:
+        signal.signal(signal.SIGINT, original_sigint)
+        signal.signal(signal.SIGTERM, original_sigterm)
         engine.close()
