@@ -17,7 +17,7 @@ MANIFEST_PATH = VENDOR_ROOT / "UPSTREAM.json"
 def git_blob_sha1(content: bytes) -> str:
     """Return Git's canonical SHA-1 for a blob, including its type/size header."""
     header = f"blob {len(content)}\0".encode("ascii")
-    return hashlib.sha1(header + content).hexdigest()
+    return hashlib.sha1(header + content, usedforsecurity=False).hexdigest()
 
 
 @pytest.mark.v11_sil
@@ -40,6 +40,7 @@ def test_pinned_openevolve_vendor_matches_every_manifest_blob() -> None:
         assert not relative.is_absolute()
         assert ".." not in relative.parts
         path = UPSTREAM_ROOT.joinpath(*relative.parts)
+        assert not path.is_symlink(), entry["path"]
         resolved = path.resolve(strict=True)
         assert resolved.is_relative_to(upstream_root)
         assert resolved.is_file()
@@ -62,7 +63,9 @@ def test_pinned_openevolve_vendor_matches_every_manifest_blob() -> None:
     license_relative = PurePosixPath(manifest["license_path_in_omega_repo"])
     assert not license_relative.is_absolute()
     assert ".." not in license_relative.parts
-    license_path = ROOT.joinpath(*license_relative.parts).resolve(strict=True)
+    license_unresolved = ROOT.joinpath(*license_relative.parts)
+    assert not license_unresolved.is_symlink()
+    license_path = license_unresolved.resolve(strict=True)
     assert license_path.is_relative_to(ROOT.resolve())
     license_bytes = license_path.read_bytes()
     assert git_blob_sha1(license_bytes) == manifest["license_git_blob_sha1"]
