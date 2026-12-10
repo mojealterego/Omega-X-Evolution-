@@ -1,6 +1,6 @@
 """Deterministic software-in-the-loop coverage for the vendored OpenEvolve runtime.
 
-Run after installing the \`openevolve-v11\` extra:
+Run after installing the `openevolve-v11` extra:
     python -m pytest -q -o addopts='' -m v11_sil tests/test_v11_openevolve_full_loop.py
 
 The fake LLM is deliberately local and deterministic. OpenEvolve's real controller,

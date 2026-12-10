@@ -29,7 +29,7 @@ This verifies the pinned mirror's Git object identity and size metadata at the s
 
 Added \`tests/test_v11_openevolve_full_loop.py\` and the \`openevolve-v11\` optional dependency extra.
 
-The test is designed to execute the real upstream:
+The independent vendor-integrity test requires only Python's standard library plus pytest; it can run before installing `openevolve-v11`. It checks manifest path safety, exact Git blob SHA-1 values, sizes, complete source-directory membership, aggregate byte count, and license identity. The runtime loop test is designed to execute the real upstream:
 - \`OpenEvolve\` controller and one-iteration run lifecycle;
 - prompt sampling and response parsing;
 - \`LLMEnsemble\` through the upstream \`init_client\` model-factory contract;
@@ -43,6 +43,7 @@ Run in a prepared development environment:
 
 \`\`\`bash
 python -m pip install -e ".[openevolve-v11]"
+python -m pytest -q -o addopts='' -m v11_sil tests/test_v11_openevolve_vendor_integrity.py
 python -m pytest -q -o addopts='' -m v11_sil tests/test_v11_openevolve_full_loop.py
 \`\`\`
 
