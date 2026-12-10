@@ -63,6 +63,7 @@ llm = ["torch", "transformers", "safetensors"]
 llm-native = ["torch", "safetensors", "sentencepiece"]
 tpu = ["jax"]
 benchmark-v11 = ["optuna==4.8.0", "scikit-learn==1.8.0", "numpy==2.3.5", "scipy==1.17.0", "PyYAML==6.0.3", "typing_extensions==4.16.0"]
+openevolve-v11 = ["openai>=1.0.0", "PyYAML>=6.0", "tqdm>=4.64.0", "flask", "dacite>=1.9.2", "cloudpickle>=2.0.0"]
 
 [project.scripts]
 omega-x-evolution = "omega_x_evolution.__main__:main"
@@ -154,4 +155,5 @@ markers = [
     "integration: live external/provider integration coverage",
     "models_dev_live: live models.dev catalog contract coverage",
     "requires_secrets: tests that need CI secrets or private credentials",
+    "v11_sil: deterministic local software-in-the-loop tests for v11 integrations",
 ]
