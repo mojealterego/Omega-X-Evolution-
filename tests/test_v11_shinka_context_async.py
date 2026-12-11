@@ -362,7 +362,7 @@ def test_topk_rejects_forged_score_and_malformed_public_metrics_json():
 def _program_row_db():
     conn = sqlite3.connect(":memory:")
     conn.row_factory = sqlite3.Row
-    conn.execute("""
+    conn.executescript("""
         CREATE TABLE programs(
             id TEXT PRIMARY KEY, code TEXT NOT NULL, language TEXT NOT NULL,
             parent_id TEXT, archive_inspiration_ids TEXT, top_k_inspiration_ids TEXT,

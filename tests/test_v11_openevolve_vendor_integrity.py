@@ -55,7 +55,8 @@ def test_pinned_openevolve_vendor_matches_every_manifest_blob() -> None:
     actual_paths = {
         path.relative_to(UPSTREAM_ROOT).as_posix()
         for path in UPSTREAM_ROOT.rglob("*")
-        if path.is_file()
+        if path.is_file() and "__pycache__" not in path.parts
+        and path.suffix not in {".pyc", ".pyo"}
     }
     assert actual_paths == expected_paths
     assert total_bytes == manifest["source_bytes"]

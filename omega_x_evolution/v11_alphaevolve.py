@@ -212,7 +212,8 @@ def run(data,seed,method,budget,*,fault_at=None):
     else:
         verify_sources(UPSTREAM)
         with tempfile.TemporaryDirectory(prefix='omega-alpha-sil-') as tmp:
-            env={'PATH':os.defpath,'PYTHONPATH':str(ROOT),'PYTHONHASHSEED':'0','LC_ALL':'C.UTF-8'}
+            env={'PATH':os.defpath,'HOME':os.environ.get('HOME') or str(Path.home()),
+                'PYTHONPATH':str(ROOT),'PYTHONHASHSEED':'0','LC_ALL':'C.UTF-8'}
             req={'rows':[asdict(p) for p in data.train],'seed':seed,'method':method,'budget':budget,'fault_at':fault_at}
             child=subprocess.run([sys.executable,'-m','omega_x_evolution.v11_alphaevolve','--worker'],
                 cwd=tmp,env=env,input=_wire(req),capture_output=True,check=True,timeout=30)

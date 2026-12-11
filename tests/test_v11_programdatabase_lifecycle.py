@@ -212,7 +212,7 @@ def test_program_database_sample_runs_real_parent_and_context_selectors(tmp_path
         parent, archive_inspirations, top_k_inspirations = db.sample()
 
         assert parent.id == "seed"
-        assert parent.correct is True
+        assert parent.correct == 1
         assert parent.island_idx == 0
         assert archive_inspirations == []
         assert top_k_inspirations == []
@@ -238,7 +238,7 @@ def test_async_program_database_sample_uses_persistent_readonly_worker(tmp_path)
     try:
         parent, archive_inspirations, top_k_inspirations = asyncio.run(run_sample())
         assert parent.id == "async-seed"
-        assert parent.correct is True
+        assert parent.correct == 1
         assert parent.island_idx == 0
         assert archive_inspirations == []
         assert top_k_inspirations == []
