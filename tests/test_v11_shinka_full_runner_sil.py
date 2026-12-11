@@ -206,9 +206,9 @@ def test_shinka_async_runner_executes_full_local_pipeline_and_persists_to_sqlite
         initial = next(program for program in programs if program.generation == 0)
         evolved = next(program for program in programs if program.generation == 1)
 
-        assert initial.correct is True
+        assert initial.correct == 1
         assert initial.combined_score == pytest.approx(0.0)
-        assert evolved.correct is True
+        assert evolved.correct == 1
         assert evolved.combined_score == pytest.approx(1.0)
         assert evolved.code == INITIAL_PROGRAM.replace("return 0.0", "return 1.0")
         assert evolved.parent_id == initial.id
@@ -242,6 +242,8 @@ def test_shinka_async_runner_executes_full_local_pipeline_and_persists_to_sqlite
             reopened_evolved = next(
                 program for program in reopened_programs if program.generation == 1
             )
+            assert reopened_initial.correct == 1
+            assert reopened_evolved.correct == 1
             assert reopened_evolved.parent_id == reopened_initial.id
             assert reopened_evolved.combined_score == pytest.approx(1.0)
             assert reopened_evolved.code == evolved.code
