@@ -25,7 +25,9 @@ The generated code is a fixed fixture owned by this test, not arbitrary provider
 
 ## Verification status
 
-The exact committed test source (Git blob `b0473ce5b24bf17b9f13b9f2648991fb129efb7f`) was retrieved from `main` and passed a syntax-only `compile(source, filename, 'exec')` check in an isolated Python interpreter. This check does not import Shinka, resolve dependencies, launch a process, or exercise the runtime. The test itself was NOT RUN in this session. The execution container has no checkout of this repository, DNS resolution for GitHub is unavailable, and the connected GDP gateway has no execution nodes. Syntax and runtime results must therefore not be reported as PASS.
+The exact committed test source (Git blob `b0473ce5b24bf17b9f13b9f2648991fb129efb7f`) was retrieved from `main` and passed a syntax-only `compile(source, filename, 'exec')` check in an isolated Python interpreter. This check does not import Shinka, resolve dependencies, launch a process, or exercise the runtime. The test itself was NOT RUN in this session.
+
+A separate smoke check executed the same evaluator fixture in a real local Python subprocess (CPython 3.13.5). Result: exit code 0; `correct.json` parsed as `{"correct": true}`; `metrics.json` parsed as an object with `combined_score=1.0` and `public.score=1.0`. This validates only the evaluator-script/result-file contract. It does not instantiate Shinka's JobScheduler, AsyncProgramDatabase, or ShinkaEvolveRunner. The local interpreter does not have importable `shinka`, `openai`, or `dacite`, and the repository checkout is not mounted, so the complete runner test cannot be imported or executed here. The execution container has no checkout of this repository, DNS resolution for GitHub is unavailable, and the connected GDP gateway has no execution nodes. Syntax and runtime results must therefore not be reported as PASS.
 
 Required local command on a complete checkout:
 
