@@ -25,7 +25,7 @@ The generated code is a fixed fixture owned by this test, not arbitrary provider
 
 ## Verification status
 
-The test source was committed after inspection of the current production contracts, but it was NOT RUN in this session. The execution container has no checkout of this repository, DNS resolution for GitHub is unavailable, and the connected GDP gateway has no execution nodes. Syntax and runtime results must therefore not be reported as PASS.
+The exact committed test source (Git blob `b0473ce5b24bf17b9f13b9f2648991fb129efb7f`) was retrieved from `main` and passed a syntax-only `compile(source, filename, 'exec')` check in an isolated Python interpreter. This check does not import Shinka, resolve dependencies, launch a process, or exercise the runtime. The test itself was NOT RUN in this session. The execution container has no checkout of this repository, DNS resolution for GitHub is unavailable, and the connected GDP gateway has no execution nodes. Syntax and runtime results must therefore not be reported as PASS.
 
 Required local command on a complete checkout:
 
