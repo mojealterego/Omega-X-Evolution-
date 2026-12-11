@@ -183,6 +183,15 @@ def test_shinka_async_runner_executes_full_local_pipeline_and_persists_to_sqlite
         evaluate_str=EVALUATOR_PROGRAM,
     )
 
+    # Make the infrastructure-simulation boundary executable, not implicit.
+    assert runner.pricing_snapshot.source == "bundled"
+    assert runner.scheduler.job_type == "local"
+    assert runner.embedding_client is None
+    assert runner.novelty_judge is None
+    assert runner.meta_summarizer is None
+    assert runner.prompt_llm is None
+    assert runner.llm_selection is None
+
     try:
         asyncio.run(asyncio.wait_for(runner.run_async(), timeout=45.0))
 

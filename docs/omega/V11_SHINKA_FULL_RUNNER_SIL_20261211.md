@@ -15,6 +15,8 @@ The test instantiates the production ShinkaEvolveRunner with:
 - actual LocalJobConfig / JobScheduler, launching the evaluator as a separate local process with a strict timeout;
 - actual production persistence, best-program tracking, and best-directory export.
 
+The fixture asserts the simulation boundaries at runtime: bundled/offline pricing source, local scheduler, no embedding client, no novelty judge, no meta summarizer, no prompt-evolution LLM, and no dynamic LLM selector.
+
 The initial source has one mutable EVOLVE block and score 0. The deterministic model adapter returns one full rewrite with score 1. A local evaluator computes the score by importing only this test-owned candidate and writes the production correct.json / metrics.json result contract. The expected persisted lineage is exactly generation 0 -> generation 1, with the candidate's parent_id set to the initial program. The test asserts a single model request, two database programs, the expected scores and metadata, completion count, and best-program export. It then closes the writer connection and reopens the same SQLite file with a fresh production ProgramDatabase instance, verifying that both rows, parent lineage, score and candidate code survived a real database reopen.
 
 Only external identity validation and the LLM transport/catalog network boundary are replaced. Pricing is explicitly offline. Embeddings, novelty provider, prompt evolution, W&B, and remote schedulers are disabled by configuration. The actual Shinka control flow, SQLite implementation, patch parser, evaluator process lifecycle and persistence remain enabled.
